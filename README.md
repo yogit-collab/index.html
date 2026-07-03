@@ -30,6 +30,22 @@ WhatsApp Trigger (incoming message)
    WhatsApp Confirmation (reply with event + link)
 ```
 
+## 🧪 Try it first — no WhatsApp needed
+
+Don't want to hook up WhatsApp yet? Use **`whatsapp-audio-calendar.TEST.workflow.json`**.
+It skips WhatsApp entirely so you can test the AI → Google Calendar part in seconds.
+
+1. Import `whatsapp-audio-calendar.TEST.workflow.json` (Workflows → Import from File).
+2. Pick your **OpenAI** and **Google Calendar** credentials in those two nodes.
+3. Open the **"Your Message (edit me)"** node and type your event, e.g.
+   *"Team lunch next Friday at noon"*.
+4. Click **Execute Workflow**. The event lands in your Google Calendar and the
+   **Result** node shows a summary + link.
+
+Only two credentials are required (OpenAI + Google Calendar); no WhatsApp, no
+phone number, no webhook. Once you're happy with it, move on to the full
+WhatsApp version below.
+
 ## Import
 
 1. In n8n, open **Workflows → Import from File**.
@@ -88,4 +104,6 @@ After importing, do a find/replace or edit the nodes:
 
 ## Files
 
-- `whatsapp-audio-calendar.workflow.json` — the importable n8n workflow.
+- `whatsapp-audio-calendar.TEST.workflow.json` — **start here.** Test version with
+  no WhatsApp: type an event, hit Execute, it lands in Google Calendar.
+- `whatsapp-audio-calendar.workflow.json` — the full WhatsApp voice-note workflow.
