@@ -3,11 +3,9 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { processImage, ACCEPTED_EXT } from '@/lib/image-processing';
-import { ensureDir } from '@/lib/storage';
+import { writePublicSiteFile } from '@/lib/storage';
 import { Role, AccountStatus } from '@/lib/constants';
 import { randomUUID } from 'node:crypto';
-import path from 'node:path';
-import fs from 'node:fs/promises';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -65,16 +63,14 @@ export async function POST(request: NextRequest) {
     const input = Buffer.from(await file.arrayBuffer());
     const processed = await processImage(input, file.type, file.name);
 
-    const dir = path.resolve(process.cwd(), 'public/images/site');
-    await ensureDir(dir);
-    const fileName = `${slot}-${randomUUID().slice(0, 8)}.jpg`;
-    await fs.writeFile(path.join(dir, fileName), processed.full);
+    // Renvoie un nom de fichier (local) ou une URL Blob publique (en ligne).
+    const stored = await writePublicSiteFile(`${slot}-${randomUUID().slice(0, 8)}.jpg`, processed.full);
 
     await prisma.siteMedia.create({
-      data: { slot, fileName, alt, faceFreeConfirmed: true },
+      data: { slot, fileName: stored, alt, faceFreeConfirmed: true },
     });
 
-    return NextResponse.json({ ok: true, url: `/images/site/${fileName}` });
+    return NextResponse.json({ ok: true });
   } catch (e) {
     console.error('Upload site échoué', e);
     return NextResponse.json({ error: 'Traitement de l’image impossible.' }, { status: 500 });

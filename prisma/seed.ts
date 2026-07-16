@@ -30,8 +30,10 @@ async function main() {
     create: { key: 'accessRequestFormEnabled', value: 'true' },
   });
 
-  // ---- Actualités de démonstration ----
-  const articles = [
+  // ---- Actualités de démonstration (seulement si aucune n'existe) ----
+  // Idempotent : au redéploiement, on n'écrase JAMAIS le contenu de l'école.
+  const articleCount = await prisma.article.count();
+  const articles = articleCount > 0 ? [] : [
     {
       slug: 'rentree-scolaire-2026',
       title: 'Préparer la rentrée 2026 en toute sérénité',
@@ -62,8 +64,9 @@ async function main() {
   }
   console.log(`✓ ${articles.length} actualités de démonstration`);
 
-  // ---- Calendrier de démonstration (année scolaire 2026-2027) ----
-  const events = [
+  // ---- Calendrier de démonstration (seulement si le calendrier est vide) ----
+  const eventCount = await prisma.calendarEvent.count();
+  const events = eventCount > 0 ? [] : [
     { title: 'Rentrée scolaire', type: 'EVENEMENT', startDate: new Date('2026-09-07') },
     { title: 'Réunion de rentrée — Maternelle', type: 'REUNION', startDate: new Date('2026-09-12') },
     { title: 'Réunion de rentrée — Primaire', type: 'REUNION', startDate: new Date('2026-09-13') },
@@ -73,8 +76,6 @@ async function main() {
     { title: 'Vacances de printemps', type: 'VACANCES', startDate: new Date('2027-03-22'), endDate: new Date('2027-04-05') },
     { title: 'Kermesse de fin d’année', type: 'EVENEMENT', startDate: new Date('2027-06-20') },
   ];
-  // Repart d'une base propre pour éviter les doublons au reseed.
-  await prisma.calendarEvent.deleteMany();
   for (const e of events) {
     await prisma.calendarEvent.create({ data: e });
   }

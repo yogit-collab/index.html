@@ -64,17 +64,16 @@ export async function POST(request: NextRequest) {
     const processed = await processImage(input, file.type, file.name);
 
     const uid = randomUUID();
-    const fullKey = `${albumId}/${uid}.jpg`;
-    const thumbKey = `${albumId}/${uid}.thumb.jpg`;
-    await writePrivateFile(fullKey, processed.full);
-    await writePrivateFile(thumbKey, processed.thumb);
+    // writePrivateFile renvoie la clé à persister : chemin local OU URL Blob.
+    const storedFull = await writePrivateFile(`${albumId}/${uid}.jpg`, processed.full);
+    const storedThumb = await writePrivateFile(`${albumId}/${uid}.thumb.jpg`, processed.thumb);
 
     const count = await prisma.photo.count({ where: { albumId } });
     const photo = await prisma.photo.create({
       data: {
         albumId,
-        storageKey: fullKey,
-        thumbKey,
+        storageKey: storedFull,
+        thumbKey: storedThumb,
         width: processed.width,
         height: processed.height,
         order: count,

@@ -13,6 +13,11 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'images.unsplash.com',
       },
+      {
+        // Images PUBLIQUES du site hébergées sur Vercel Blob.
+        protocol: 'https',
+        hostname: '**.public.blob.vercel-storage.com',
+      },
     ],
     formats: ['image/avif', 'image/webp'],
   },

@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { deletePrivateFile } from '@/lib/storage';
+import { deletePrivateFile, deletePublicSiteFile } from '@/lib/storage';
 import { Role, AccountStatus, AlbumStatus, AlbumAudience } from '@/lib/constants';
 import { SETTINGS_KEYS } from '@/lib/constants';
 import { setSetting } from '@/lib/settings';
@@ -323,6 +323,8 @@ export async function changeOwnPassword(formData: FormData) {
 
 export async function deleteSiteMedia(id: string) {
   await assertAdmin();
+  const media = await prisma.siteMedia.findUnique({ where: { id } });
+  if (media) await deletePublicSiteFile(media.fileName);
   await prisma.siteMedia.delete({ where: { id } });
   revalidatePath('/admin/medias/site');
 }

@@ -7,19 +7,43 @@ primaire trilingue (français / arabe / anglais) à Témara, Maroc.
 
 - **Next.js 14** (App Router) + **TypeScript**
 - **Tailwind CSS** + design system maison (composants type shadcn/ui)
-- **Prisma** + **SQLite**
+- **Prisma** + **PostgreSQL** (en ligne) / **SQLite** (en local)
+- **Stockage photos** : Vercel Blob (en ligne) / système de fichiers (en local)
 - **NextAuth** (credentials) pour l'espace parents et l'admin
 - **next-intl** — trilingue FR / AR / EN, **RTL complet** pour l'arabe
 
-## Démarrage
+## Démarrage en local
+
+Le schéma est configuré pour **PostgreSQL** (cible en ligne). Pour développer en
+local avec SQLite, mettez `provider = "sqlite"` dans `prisma/schema.prisma` et
+`DATABASE_URL="file:./dev.db"` dans `.env`.
 
 ```bash
 npm install
-cp .env.example .env        # puis renseigner NEXTAUTH_SECRET, ADMIN_PASSWORD…
-npm run db:push             # crée la base SQLite
+cp .env.example .env        # renseigner NEXTAUTH_SECRET, ADMIN_PASSWORD…
+npm run db:push             # crée les tables
 npm run db:seed             # compte admin + contenu de démonstration
 npm run dev                 # http://localhost:3000
 ```
+
+## Déploiement en ligne (Vercel)
+
+Le projet est prêt pour Vercel. La création des tables et du compte admin est
+**automatique au déploiement** (voir `vercel.json` → `buildCommand`).
+
+1. Créer un compte sur [vercel.com](https://vercel.com) (connexion GitHub).
+2. **Add New → Project** → importer ce dépôt.
+3. **Storage → Postgres** : créer une base. Copier la connexion **non-poolée**
+   dans la variable `DATABASE_URL`.
+4. **Storage → Blob** : créer un store (ajoute `BLOB_READ_WRITE_TOKEN`).
+5. **Settings → Environment Variables** : ajouter `NEXTAUTH_SECRET`
+   (`openssl rand -base64 32`), `NEXTAUTH_URL` (URL du projet), `ADMIN_EMAIL`,
+   `ADMIN_PASSWORD`.
+6. **Deploy**. Se connecter ensuite sur `/admin` et changer le mot de passe.
+
+> Les photos privées sont stockées dans Vercel Blob avec une URL aléatoire qui
+> n'est **jamais** exposée au client : elles restent servies uniquement via
+> `/api/media/[id]` après vérification des 3 verrous.
 
 Le site redirige vers `/fr` par défaut. Langues : `/fr`, `/ar`, `/en`.
 

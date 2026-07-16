@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/admin';
+import { siteMediaSrc } from '@/lib/storage';
 import { SiteMediaUploader } from '@/components/admin/site-media-uploader';
 import { DeleteSiteMediaButton } from '@/components/admin/delete-site-media';
 import { AlertTriangle, Globe } from 'lucide-react';
@@ -56,7 +57,7 @@ export default async function SiteMediaPage() {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/images/site/${m.fileName}`}
+                    src={siteMediaSrc(m.fileName)}
                     alt={m.alt}
                     className="aspect-video w-full object-cover"
                   />

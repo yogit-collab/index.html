@@ -6,15 +6,16 @@
 //   Verrou 3 (photo)   -> Photo.hidden         : masquage individuel immédiat
 // Aucune photo n'est servie si UN SEUL verrou est fermé (cf. /api/media/[id]).
 //
-// SQLite ne supporte pas les enums Prisma : on utilise des String contraintes
-// applicativement. Valeurs canoniques centralisées dans src/lib/constants.ts.
+// Les « enums » sont des String contraintes applicativement (compatibles
+// SQLite en local ET PostgreSQL en ligne). Valeurs canoniques centralisées
+// dans src/lib/constants.ts.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
