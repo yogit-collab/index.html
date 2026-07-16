@@ -1,0 +1,247 @@
+{
+  "meta": {
+    "schoolName": "Les Rosiers School",
+    "tagline": "Trilingual pre-school and primary school",
+    "city": "Témara, Morocco"
+  },
+  "nav": {
+    "home": "Home",
+    "school": "Our school",
+    "maternelle": "Pre-school",
+    "primaire": "Primary",
+    "vieScolaire": "School life",
+    "calendrier": "Calendar",
+    "actualites": "News",
+    "faq": "Parent FAQ",
+    "contact": "Contact",
+    "galerie": "Parent area",
+    "preinscription": "Pre-registration",
+    "menuLabel": "Menu",
+    "close": "Close"
+  },
+  "common": {
+    "readMore": "Learn more",
+    "discover": "Discover",
+    "backHome": "Back to home",
+    "loading": "Loading…",
+    "required": "required",
+    "optional": "optional",
+    "send": "Send",
+    "submitting": "Sending…",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "langSwitcher": {
+    "label": "Language",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English"
+  },
+  "whatsapp": {
+    "label": "Message us on WhatsApp",
+    "message": "Hello, I would like information about Les Rosiers School."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Témara — Al Houda Residence",
+      "title": "A school where children grow up in three languages, with peace of mind",
+      "subtitle": "Trilingual pre-school and primary education in French, Arabic and English. Small class sizes, a secure setting, and a demanding yet caring approach.",
+      "ctaPrimary": "Request a pre-registration",
+      "ctaSecondary": "Discover the school"
+    },
+    "pillars": {
+      "eyebrow": "Our commitments",
+      "title": "Three reasons to trust Les Rosiers with your child",
+      "trilingue": {
+        "title": "Genuine trilingualism",
+        "text": "French, Arabic and English from pre-school onwards, taught by dedicated teachers for each language with a coherent progression through to middle school."
+      },
+      "securite": {
+        "title": "A secure setting",
+        "text": "The school is located within a private, monitored residence. Controlled access, an enclosed playground, and constant supervision at drop-off and pick-up."
+      },
+      "effectifs": {
+        "title": "Small class sizes",
+        "text": "Human-scale classes for individual attention. Every child is known, supported and encouraged at their own pace."
+      }
+    },
+    "levels": {
+      "eyebrow": "Our levels",
+      "title": "From nursery to Year 6",
+      "maternelle": {
+        "title": "Pre-school",
+        "text": "Sensory awakening, language, motor skills and creativity, in a gentle and structured environment."
+      },
+      "primaire": {
+        "title": "Primary",
+        "text": "A solid trilingual curriculum, active teaching methods and careful preparation for the move to middle school."
+      }
+    },
+    "testimonials": {
+      "eyebrow": "Parents' words",
+      "title": "Families' trust"
+    },
+    "cta": {
+      "title": "Would you like to learn more about our school?",
+      "text": "Registrations for the next school year are open. Places are limited to preserve the quality of our support.",
+      "button": "Start a pre-registration"
+    }
+  },
+  "pages": {
+    "school": {
+      "eyebrow": "Our school",
+      "title": "A human-scale house of learning",
+      "lead": "Since its founding, Les Rosiers School has nurtured a simple idea: a child learns best when they feel safe, heard and valued."
+    },
+    "maternelle": {
+      "eyebrow": "Pre-school",
+      "title": "To grow, explore and wonder",
+      "lead": "From the youngest to the oldest section, our pre-school lays the foundations: language, autonomy, motor skills and self-confidence."
+    },
+    "primaire": {
+      "eyebrow": "Primary",
+      "title": "Learning solidly, in three languages",
+      "lead": "From Year 1 to Year 6, a demanding trilingual curriculum that calmly prepares your child for what comes next."
+    },
+    "vieScolaire": {
+      "eyebrow": "School life",
+      "title": "Beyond the classroom",
+      "lead": "Activities, outings and events punctuate the year and open children to the world around them."
+    },
+    "calendrier": {
+      "eyebrow": "School calendar",
+      "title": "The year at a glance",
+      "lead": "Holidays, parent meetings and the key dates of the school year.",
+      "vacances": "Holiday",
+      "reunion": "Parent meeting",
+      "evenement": "Event",
+      "empty": "The calendar will be published soon."
+    },
+    "actualites": {
+      "eyebrow": "News",
+      "title": "School life",
+      "lead": "The latest news, published by the Les Rosiers team.",
+      "empty": "No news for now. Come back soon.",
+      "readArticle": "Read article",
+      "publishedOn": "Published on"
+    },
+    "faq": {
+      "eyebrow": "Parent FAQ",
+      "title": "Your questions, our answers",
+      "lead": "Fees, hours, canteen, transport, uniform: the essentials to prepare for the new year."
+    },
+    "contact": {
+      "eyebrow": "Contact",
+      "title": "Come and meet us",
+      "lead": "We are at your disposal for any question or to arrange a visit.",
+      "address": "Address",
+      "phone": "Phone",
+      "hours": "Opening hours",
+      "hoursValue": "Monday to Friday, 8:30 am – 5:00 pm",
+      "directions": "Directions",
+      "mapTitle": "Location of Les Rosiers School"
+    },
+    "confidentialite": {
+      "eyebrow": "Privacy",
+      "title": "Protecting your children above all",
+      "lead": "How we protect your children's photos, in compliance with Law 09-08 on the protection of personal data."
+    }
+  },
+  "preinscription": {
+    "eyebrow": "Pre-registration",
+    "title": "Pre-registration request",
+    "lead": "This form is not a final enrolment. It allows the team to get back to you and prepare a file suited to your child.",
+    "sections": {
+      "enfant": "Child information",
+      "niveau": "Desired level",
+      "parents": "Parent contact details",
+      "consentement": "Image consent",
+      "documents": "Documents to prepare"
+    },
+    "fields": {
+      "childFirstName": "Child's first name",
+      "childLastName": "Child's last name",
+      "childBirthDate": "Date of birth",
+      "level": "Desired level",
+      "levelPlaceholder": "Select a level",
+      "parentName": "Parent's full name",
+      "parentEmail": "Email address",
+      "parentPhone": "Phone / WhatsApp",
+      "message": "Message (optional)"
+    },
+    "consent": {
+      "intro": "Any potential use of photos in which your child appears is subject to your explicit consent. No photo is published without authorisation.",
+      "yes": "I authorise the use of my child's photos in the private area reserved for parents of their class.",
+      "no": "I decline. This refusal is respected without any consequence for my child.",
+      "note": "You may change this choice at any time by contacting us."
+    },
+    "documents": {
+      "intro": "To finalise enrolment, you will be asked to provide:",
+      "list": [
+        "Copy of the child's birth certificate",
+        "Copy of the parents' national ID card",
+        "Health record and up-to-date vaccinations",
+        "Recent ID photos",
+        "Previous year's report cards (from Year 1)"
+      ]
+    },
+    "submit": "Send my request",
+    "success": {
+      "title": "Request received",
+      "text": "Thank you. The Les Rosiers team will get back to you very soon. For a quick reply, you can also message us on WhatsApp."
+    }
+  },
+  "galerie": {
+    "eyebrow": "Parent area",
+    "title": "Private photo gallery",
+    "lead": "A secure, restricted area. Photos featuring children are only visible to parents whose access has been approved by the management.",
+    "protectedNotice": "No photo of a child is visible until the management has explicitly authorised it.",
+    "login": {
+      "title": "Sign in to the parent area",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "error": "Incorrect credentials or account not approved.",
+      "noAccount": "No access yet?",
+      "requestAccess": "Request access"
+    },
+    "request": {
+      "title": "Request gallery access",
+      "lead": "Your request will be reviewed individually by the management. No access is granted automatically.",
+      "parentName": "Your full name",
+      "email": "Email address",
+      "childName": "Your child's name",
+      "childClass": "Your child's class",
+      "submit": "Send request",
+      "disabled": "Online access requests are temporarily closed. Please contact the management directly.",
+      "success": "Request sent. The management will contact you after reviewing your request.",
+      "status": {
+        "pending": "Your account is awaiting approval by the management.",
+        "suspended": "Your access has been suspended. Please contact the management.",
+        "approved": "Account approved."
+      }
+    },
+    "albums": {
+      "empty": "No album is available for your account at the moment.",
+      "photos": "photos",
+      "protected": "Protected area — please do not share these photos.",
+      "logout": "Sign out"
+    }
+  },
+  "footer": {
+    "about": "Trilingual pre-school and primary school in Témara, in a secure, human-scale setting.",
+    "explore": "Discover",
+    "practical": "Practical info",
+    "legal": "Legal & privacy",
+    "privacy": "Privacy",
+    "rights": "All rights reserved.",
+    "madeWith": "A site crafted with care for the Les Rosiers families."
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page not found",
+      "text": "The page you are looking for does not exist or has been moved.",
+      "back": "Back to home"
+    }
+  }
+}

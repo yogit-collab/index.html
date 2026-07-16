@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  École les Rosiers — Design system
+  ---------------------------------
+  Variables sémantiques. Le mode clair est le défaut (site rassurant, lumineux).
+  Les tokens shadcn/ui sont mappés sur la palette maison.
+*/
+@layer base {
+  :root {
+    --cream: 40 33% 96%;
+
+    --background: 40 33% 97%;
+    --foreground: 158 18% 14%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 158 18% 14%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 158 18% 14%;
+
+    /* Vert sauge profond = couleur d'action principale */
+    --primary: 154 28% 25%;
+    --primary-foreground: 40 33% 97%;
+
+    /* Terracotta douce = accent secondaire chaleureux */
+    --secondary: 14 55% 54%;
+    --secondary-foreground: 40 40% 98%;
+
+    --muted: 40 20% 93%;
+    --muted-foreground: 150 8% 40%;
+
+    --accent: 42 45% 90%;
+    --accent-foreground: 154 28% 22%;
+
+    --destructive: 0 65% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 150 12% 88%;
+    --input: 150 12% 85%;
+    --ring: 152 24% 32%;
+
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'kern', 'liga', 'calt';
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-serif text-ink;
+    font-weight: 500;
+  }
+
+  /* ---- Réglages RTL (arabe) ---- */
+  [dir='rtl'] body {
+    @apply font-arabic;
+  }
+  [dir='rtl'] h1,
+  [dir='rtl'] h2,
+  [dir='rtl'] h3,
+  [dir='rtl'] h4 {
+    @apply font-arabic;
+    font-weight: 600;
+  }
+
+  /* Respecte la préférence de réduction de mouvement */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  ::selection {
+    background: hsl(14 55% 54% / 0.18);
+  }
+}
+
+@layer components {
+  /* Motif récurrent : trait doré fin sous les sur-titres (eyebrow) */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.16em] text-terracotta-600;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply block h-px w-8 bg-gold;
+  }
+  [dir='rtl'] .eyebrow {
+    letter-spacing: 0.06em;
+  }
+
+  /* Conteneur de section rythmé */
+  .section {
+    @apply py-20 sm:py-28;
+  }
+
+  /* Lien de corps de texte souligné avec offset */
+  .link-underline {
+    @apply text-sage-700 underline decoration-gold/60 decoration-1 underline-offset-4 transition-colors hover:text-sage-900 hover:decoration-gold;
+  }
+
+  /* Filet décoratif (motif récurrent) */
+  .rule-gold {
+    @apply h-px w-16 bg-gradient-to-r from-gold/70 to-transparent;
+  }
+  [dir='rtl'] .rule-gold {
+    @apply from-gold/70 to-transparent bg-gradient-to-l;
+  }
+
+  /* Bloc de texte lisible */
+  .prose-rosiers {
+    @apply max-w-prose text-ink-soft leading-relaxed;
+  }
+  .prose-rosiers p + p {
+    @apply mt-4;
+  }
+}
+
+@layer utilities {
+  /* Apparition au scroll — appliquée par un IntersectionObserver (Reveal) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Empêche la sélection/glisser sur les images de la galerie privée */
+  .no-save {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    pointer-events: auto;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
