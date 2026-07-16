@@ -1,0 +1,170 @@
+// École les Rosiers — Modèle de données
+// =======================================
+// Conçu autour des TROIS VERROUS de la galerie privée :
+//   Verrou 1 (compte)  -> User.status         : défaut "PENDING"
+//   Verrou 2 (album)   -> Album.status         : défaut "DRAFT" + audience explicite
+//   Verrou 3 (photo)   -> Photo.hidden         : masquage individuel immédiat
+// Aucune photo n'est servie si UN SEUL verrou est fermé (cf. /api/media/[id]).
+//
+// Les « enums » sont des String contraintes applicativement (compatibles
+// SQLite en local ET PostgreSQL en ligne). Valeurs canoniques centralisées
+// dans src/lib/constants.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Comptes ----------
+// role   : "ADMIN" | "PARENT"
+// status : "PENDING" (défaut) | "APPROVED" | "SUSPENDED"
+
+model User {
+  id                 String   @id @default(cuid())
+  email              String   @unique
+  passwordHash       String
+  name               String
+  role               String   @default("PARENT")
+  status             String   @default("PENDING")
+  // Rattachement de l'enfant, sert à l'audience « par classe »
+  childName          String?
+  childClass         String?
+  // Force le changement de mot de passe au premier login (compte admin seed)
+  mustChangePassword Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  albumGrants        AlbumUser[]
+  createdAlbums      Album[]     @relation("AlbumAuthor")
+}
+
+// ---------- Galerie privée ----------
+// status   : "DRAFT" (défaut) | "PUBLISHED"
+// audience : "CLASSES" (défaut) | "NAMED"
+
+model Album {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  status      String    @default("DRAFT")
+  audience    String    @default("CLASSES")
+  publishedAt DateTime?
+  authorId    String
+  author      User      @relation("AlbumAuthor", fields: [authorId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  photos      Photo[]
+  classes     AlbumClass[] // audience = CLASSES
+  namedUsers  AlbumUser[]  // audience = NAMED
+}
+
+// Une classe autorisée à voir l'album (audience CLASSES)
+model AlbumClass {
+  id        String @id @default(cuid())
+  album     Album  @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  albumId   String
+  className String
+
+  @@unique([albumId, className])
+}
+
+// Un parent explicitement autorisé (audience NAMED)
+model AlbumUser {
+  id      String @id @default(cuid())
+  album   Album  @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  albumId String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String
+
+  @@unique([albumId, userId])
+}
+
+model Photo {
+  id         String   @id @default(cuid())
+  album      Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  albumId    String
+  // Chemin RELATIF dans /storage/private — jamais exposé au client
+  storageKey String
+  thumbKey   String
+  caption    String?
+  hidden     Boolean  @default(false) // Verrou 3
+  order      Int      @default(0)
+  width      Int?
+  height     Int?
+  createdAt  DateTime @default(now())
+
+  @@index([albumId])
+}
+
+// ---------- Zone publique (site vitrine) ----------
+// Images SANS visage identifiable, stockées dans /public/images/site.
+
+model SiteMedia {
+  id                String   @id @default(cuid())
+  slot              String // ex: "hero-accueil", "maternelle-1"
+  fileName          String // nom du fichier dans /public/images/site
+  alt               String
+  // Confirmation obligatoire de l'admin : aucun visage identifiable
+  faceFreeConfirmed Boolean  @default(false)
+  createdAt         DateTime @default(now())
+
+  @@index([slot])
+}
+
+// ---------- Contenu éditorial ----------
+
+model Article {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String
+  body        String
+  coverImage  String?
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// type : "VACANCES" | "REUNION" | "EVENEMENT"
+model CalendarEvent {
+  id        String    @id @default(cuid())
+  title     String
+  type      String    @default("EVENEMENT")
+  startDate DateTime
+  endDate   DateTime?
+  note      String?
+  createdAt DateTime  @default(now())
+
+  @@index([startDate])
+}
+
+// ---------- Pré-inscriptions ----------
+
+model Preinscription {
+  id             String   @id @default(cuid())
+  childFirstName String
+  childLastName  String
+  childBirthDate String
+  level          String
+  parentName     String
+  parentEmail    String
+  parentPhone    String
+  message        String?
+  imageConsent   Boolean  @default(false)
+  handled        Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
+
+// ---------- Réglages globaux ----------
+// ex: accessRequestFormEnabled = "true" | "false"
+
+model Setting {
+  key   String @id
+  value String
+}

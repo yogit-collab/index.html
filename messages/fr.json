@@ -1,0 +1,247 @@
+{
+  "meta": {
+    "schoolName": "École les Rosiers",
+    "tagline": "École maternelle et primaire trilingue",
+    "city": "Témara, Maroc"
+  },
+  "nav": {
+    "home": "Accueil",
+    "school": "Notre école",
+    "maternelle": "Maternelle",
+    "primaire": "Primaire",
+    "vieScolaire": "Vie scolaire",
+    "calendrier": "Calendrier",
+    "actualites": "Actualités",
+    "faq": "FAQ parents",
+    "contact": "Contact",
+    "galerie": "Espace parents",
+    "preinscription": "Pré-inscription",
+    "menuLabel": "Menu",
+    "close": "Fermer"
+  },
+  "common": {
+    "readMore": "En savoir plus",
+    "discover": "Découvrir",
+    "backHome": "Retour à l'accueil",
+    "loading": "Chargement…",
+    "required": "obligatoire",
+    "optional": "facultatif",
+    "send": "Envoyer",
+    "submitting": "Envoi en cours…",
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "langSwitcher": {
+    "label": "Langue",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English"
+  },
+  "whatsapp": {
+    "label": "Nous écrire sur WhatsApp",
+    "message": "Bonjour, je souhaite des renseignements sur l'École les Rosiers."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Témara — Résidence Al Houda",
+      "title": "Une école où l'on grandit en trois langues, en toute sérénité",
+      "subtitle": "Maternelle et primaire trilingue français, arabe et anglais. Petits effectifs, cadre sécurisé, pédagogie exigeante et bienveillante.",
+      "ctaPrimary": "Demander une pré-inscription",
+      "ctaSecondary": "Découvrir l'école"
+    },
+    "pillars": {
+      "eyebrow": "Nos engagements",
+      "title": "Trois raisons de confier votre enfant aux Rosiers",
+      "trilingue": {
+        "title": "Trilinguisme réel",
+        "text": "Français, arabe et anglais dès la maternelle, par des enseignants dédiés à chaque langue et une progression cohérente jusqu'au collège."
+      },
+      "securite": {
+        "title": "Cadre sécurisé",
+        "text": "L'école est située dans une résidence privée et surveillée. Accès contrôlé, cour close, encadrement permanent aux entrées et sorties."
+      },
+      "effectifs": {
+        "title": "Petits effectifs",
+        "text": "Des classes à taille humaine pour un suivi individuel. Chaque enfant est connu, accompagné et encouragé à son rythme."
+      }
+    },
+    "levels": {
+      "eyebrow": "Nos niveaux",
+      "title": "De la petite section au CM2",
+      "maternelle": {
+        "title": "Maternelle",
+        "text": "Éveil sensoriel, langage, motricité et créativité, dans un environnement doux et structuré."
+      },
+      "primaire": {
+        "title": "Primaire",
+        "text": "Un programme trilingue solide, des méthodes actives et une préparation attentive au passage au collège."
+      }
+    },
+    "testimonials": {
+      "eyebrow": "Paroles de parents",
+      "title": "La confiance des familles"
+    },
+    "cta": {
+      "title": "Envie d'en savoir plus sur notre école ?",
+      "text": "Les inscriptions pour la prochaine rentrée sont ouvertes. Places limitées afin de préserver la qualité de l'accompagnement.",
+      "button": "Commencer une pré-inscription"
+    }
+  },
+  "pages": {
+    "school": {
+      "eyebrow": "Notre école",
+      "title": "Une maison d'apprentissage à taille humaine",
+      "lead": "Depuis sa création, l'École les Rosiers cultive une idée simple : un enfant apprend mieux lorsqu'il se sent en sécurité, écouté et reconnu."
+    },
+    "maternelle": {
+      "eyebrow": "Maternelle",
+      "title": "Grandir, explorer, s'émerveiller",
+      "lead": "De la petite à la grande section, la maternelle des Rosiers pose les fondations : langage, autonomie, motricité et confiance en soi."
+    },
+    "primaire": {
+      "eyebrow": "Primaire",
+      "title": "Apprendre solidement, en trois langues",
+      "lead": "Du CP au CM2, un programme trilingue exigeant qui prépare sereinement votre enfant à la suite de sa scolarité."
+    },
+    "vieScolaire": {
+      "eyebrow": "Vie scolaire",
+      "title": "Au-delà de la classe",
+      "lead": "Activités, sorties et événements rythment l'année et ouvrent les enfants au monde qui les entoure."
+    },
+    "calendrier": {
+      "eyebrow": "Calendrier scolaire",
+      "title": "L'année en un coup d'œil",
+      "lead": "Vacances, réunions de parents et grands rendez-vous de l'année scolaire.",
+      "vacances": "Vacances",
+      "reunion": "Réunion parents",
+      "evenement": "Événement",
+      "empty": "Le calendrier sera publié prochainement."
+    },
+    "actualites": {
+      "eyebrow": "Actualités",
+      "title": "La vie de l'école",
+      "lead": "Les dernières nouvelles, publiées par l'équipe des Rosiers.",
+      "empty": "Aucune actualité pour le moment. Revenez bientôt.",
+      "readArticle": "Lire l'article",
+      "publishedOn": "Publié le"
+    },
+    "faq": {
+      "eyebrow": "FAQ parents",
+      "title": "Vos questions, nos réponses",
+      "lead": "Tarifs, horaires, cantine, transport, uniforme : l'essentiel pour préparer la rentrée."
+    },
+    "contact": {
+      "eyebrow": "Contact",
+      "title": "Venir nous rencontrer",
+      "lead": "Nous sommes à votre disposition pour toute question ou pour organiser une visite.",
+      "address": "Adresse",
+      "phone": "Téléphone",
+      "hours": "Horaires d'accueil",
+      "hoursValue": "Lundi au vendredi, 8h30 – 17h00",
+      "directions": "Itinéraire",
+      "mapTitle": "Localisation de l'École les Rosiers"
+    },
+    "confidentialite": {
+      "eyebrow": "Confidentialité",
+      "title": "La protection de vos enfants avant tout",
+      "lead": "Comment nous protégeons les photos de vos enfants, en conformité avec la loi 09-08 relative à la protection des données personnelles."
+    }
+  },
+  "preinscription": {
+    "eyebrow": "Pré-inscription",
+    "title": "Demande de pré-inscription",
+    "lead": "Ce formulaire ne vaut pas inscription définitive. Il permet à l'équipe de vous recontacter et de préparer un dossier adapté à votre enfant.",
+    "sections": {
+      "enfant": "Informations sur l'enfant",
+      "niveau": "Niveau souhaité",
+      "parents": "Coordonnées des parents",
+      "consentement": "Consentement à l'image",
+      "documents": "Documents à prévoir"
+    },
+    "fields": {
+      "childFirstName": "Prénom de l'enfant",
+      "childLastName": "Nom de l'enfant",
+      "childBirthDate": "Date de naissance",
+      "level": "Niveau souhaité",
+      "levelPlaceholder": "Sélectionnez un niveau",
+      "parentName": "Nom et prénom du parent",
+      "parentEmail": "Adresse e-mail",
+      "parentPhone": "Téléphone / WhatsApp",
+      "message": "Message (facultatif)"
+    },
+    "consent": {
+      "intro": "L'usage éventuel de photos où votre enfant apparaît est soumis à votre accord explicite. Aucune photo n'est publiée sans autorisation.",
+      "yes": "J'autorise l'usage de photos de mon enfant dans l'espace privé réservé aux parents de sa classe.",
+      "no": "Je refuse. Ce refus est respecté sans aucune conséquence pour mon enfant.",
+      "note": "Vous pourrez modifier ce choix à tout moment en nous contactant."
+    },
+    "documents": {
+      "intro": "Pour finaliser l'inscription, il vous sera demandé de fournir :",
+      "list": [
+        "Copie de l'acte de naissance de l'enfant",
+        "Copie de la CIN des parents",
+        "Carnet de santé et vaccinations à jour",
+        "Photos d'identité récentes",
+        "Bulletins de l'année précédente (à partir du CP)"
+      ]
+    },
+    "submit": "Envoyer ma demande",
+    "success": {
+      "title": "Demande bien reçue",
+      "text": "Merci. L'équipe des Rosiers vous recontactera très prochainement. Pour une réponse rapide, vous pouvez aussi nous écrire sur WhatsApp."
+    }
+  },
+  "galerie": {
+    "eyebrow": "Espace parents",
+    "title": "Galerie photos privée",
+    "lead": "Un espace sécurisé et réservé. Les photos où apparaissent des enfants ne sont visibles que par les parents dont l'accès a été approuvé par la direction.",
+    "protectedNotice": "Aucune photo d'enfant n'est visible tant que la direction ne l'a pas explicitement autorisée.",
+    "login": {
+      "title": "Connexion à l'espace parents",
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "submit": "Se connecter",
+      "error": "Identifiants incorrects ou compte non approuvé.",
+      "noAccount": "Pas encore d'accès ?",
+      "requestAccess": "Demander un accès"
+    },
+    "request": {
+      "title": "Demander un accès à la galerie",
+      "lead": "Votre demande sera examinée individuellement par la direction. Aucun accès n'est accordé automatiquement.",
+      "parentName": "Votre nom et prénom",
+      "email": "Adresse e-mail",
+      "childName": "Nom de votre enfant",
+      "childClass": "Classe de votre enfant",
+      "submit": "Envoyer la demande",
+      "disabled": "Les demandes d'accès en ligne sont momentanément fermées. Merci de contacter directement la direction.",
+      "success": "Demande envoyée. La direction vous contactera après examen de votre demande.",
+      "status": {
+        "pending": "Votre compte est en attente d'approbation par la direction.",
+        "suspended": "Votre accès a été suspendu. Merci de contacter la direction.",
+        "approved": "Compte approuvé."
+      }
+    },
+    "albums": {
+      "empty": "Aucun album n'est disponible pour votre compte pour le moment.",
+      "photos": "photos",
+      "protected": "Espace protégé — merci de ne pas diffuser ces photos.",
+      "logout": "Se déconnecter"
+    }
+  },
+  "footer": {
+    "about": "École maternelle et primaire trilingue à Témara, dans un cadre sécurisé et à taille humaine.",
+    "explore": "Découvrir",
+    "practical": "Infos pratiques",
+    "legal": "Mentions & confidentialité",
+    "privacy": "Confidentialité",
+    "rights": "Tous droits réservés.",
+    "madeWith": "Site conçu avec soin pour les familles des Rosiers."
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page introuvable",
+      "text": "La page que vous cherchez n'existe pas ou a été déplacée.",
+      "back": "Retour à l'accueil"
+    }
+  }
+}
