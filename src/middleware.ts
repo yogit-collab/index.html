@@ -7,6 +7,7 @@ import { routing } from './i18n/routing';
 export default createMiddleware(routing);
 
 export const config = {
-  // Exclut l'API, les assets statiques et les fichiers avec extension.
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  // Exclut l'API, l'admin (français uniquement, hors i18n), les assets
+  // statiques et les fichiers avec extension.
+  matcher: ['/((?!api|admin|_next|_vercel|.*\\..*).*)'],
 };
