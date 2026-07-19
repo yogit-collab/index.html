@@ -232,6 +232,71 @@
     #mapHero { font-size: 26px; }
   }
 
+  /* ---- language selector chips ---- */
+  .langbar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin: 4px 0 10px; }
+  .langchip {
+    font-family: var(--pixel); font-size: 9px; cursor:pointer;
+    background: var(--panel); color: var(--ink); border: 2px solid #000; border-radius: 9px;
+    padding: 9px 11px; display:flex; align-items:center; gap:6px;
+    box-shadow: inset 0 -3px 0 #00000055; transition: transform .1s, background .2s;
+  }
+  .langchip:hover { transform: translateY(-2px); }
+  .langchip.active { background: var(--accent); color:#2a1d00; }
+  .langchip.locked { opacity:.6; filter: grayscale(.4); }
+  .langchip small { font-size:7px; color: var(--ink-dim); }
+  .langchip.active small { color:#2a1d0099; }
+
+  /* ============================ TERMINAL / PLAYGROUND ============================= */
+  .term {
+    background:#07060d; border:3px solid #000; border-radius:12px; box-shadow:0 8px 0 #00000055;
+    overflow:hidden;
+  }
+  .termbar {
+    display:flex; align-items:center; gap:8px; padding:8px 12px;
+    background:#141020; border-bottom:2px solid #000;
+  }
+  .termbar .dot { width:12px; height:12px; border-radius:50%; border:2px solid #0006; }
+  .termbar .r{background:#ff6b6b}.termbar .y{background:#ffcb47}.termbar .g{background:#6ce5b1}
+  .termbar .tname { font-family:var(--pixel); font-size:9px; color:var(--ink-dim); margin-left:6px; }
+  .termbar .spacer { flex:1; }
+  .termlang {
+    font-family:var(--pixel); font-size:8px; background:var(--panel-2); color:var(--ink);
+    border:2px solid #000; border-radius:6px; padding:5px 7px; cursor:pointer;
+  }
+  .termout {
+    padding:12px 14px; min-height:200px; max-height:340px; overflow-y:auto;
+    font-family:var(--read); font-size:18px; line-height:1.35; white-space:pre-wrap; word-break:break-word;
+    color:#d7ffe9;
+  }
+  .termout .cmd { color:#8fd0ff; } .termout .cmd::before{ content:"❯ "; color:var(--accent); }
+  .termout .res { color:#eafff4; } .termout .rerr { color:var(--red); }
+  .termout .sys { color:var(--ink-dim); }
+  .terminput { display:flex; gap:8px; padding:10px 12px; border-top:2px solid #000; background:#0b0913; }
+  .terminput textarea {
+    flex:1; background:#07060d; color:#eafff4; border:2px solid #000; border-radius:8px; padding:10px;
+    font-family:var(--read); font-size:18px; resize:vertical; min-height:52px; outline:none; caret-color:var(--accent);
+  }
+  .terminput textarea:focus { border-color:var(--accent-2); }
+
+  /* ============================ REWARDS ============================= */
+  .reward {
+    display:flex; align-items:center; gap:14px; text-align:left;
+    background: var(--panel); border:3px solid #000; border-radius:14px; padding:14px 16px;
+    box-shadow:0 6px 0 #00000055;
+  }
+  .reward .rico { font-size:38px; flex:none; filter:drop-shadow(0 3px 0 #0007); }
+  .reward .rname { font-family:var(--pixel); font-size:10px; color:var(--accent); }
+  .reward .rdesc { color:var(--ink-dim); font-size:17px; margin-top:5px; }
+  .reward .rstate { margin-left:auto; font-family:var(--pixel); font-size:8px; padding:6px 8px; border-radius:6px; border:2px solid #000; white-space:nowrap; }
+  .reward.on  .rstate { background:var(--accent-2); color:#0a2a1c; }
+  .reward.off { filter:grayscale(.7) brightness(.7); }
+  .reward.off .rstate { background:#3a3550; color:var(--ink-dim); }
+  .reward .rtoggle {
+    margin-left:10px; font-family:var(--pixel); font-size:8px; cursor:pointer;
+    background:var(--purple); color:#fff; border:2px solid #000; border-radius:6px; padding:6px 8px;
+  }
+  .rewardlist { display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+
   /* ============================ LESSON ============================= */
   .lessoncard {
     background: var(--panel); border: 3px solid #000; border-radius: 14px;
@@ -413,9 +478,11 @@
       <div class="xptext"><span id="lvlLabel">LV 1</span> · <span id="xpProgText">0/100</span></div>
     </div>
     <nav>
-      <button class="navbtn active" id="nav-map"     onclick="go('map')">MAP</button>
-      <button class="navbtn"        id="nav-badges"  onclick="go('badges')">BADGES</button>
-      <button class="navbtn"        id="nav-profile" onclick="go('profile')">PROFILE</button>
+      <button class="navbtn active" id="nav-map"      onclick="go('map')">MAP</button>
+      <button class="navbtn"        id="nav-terminal" onclick="go('terminal')" style="display:none">💻 TERMINAL</button>
+      <button class="navbtn"        id="nav-rewards"  onclick="go('rewards')">REWARDS</button>
+      <button class="navbtn"        id="nav-badges"   onclick="go('badges')">BADGES</button>
+      <button class="navbtn"        id="nav-profile"  onclick="go('profile')">PROFILE</button>
     </nav>
   </div>
 </header>
@@ -424,7 +491,8 @@
   <!-- ============================= MAP SCREEN ============================= -->
   <section class="screen active" id="screen-map">
     <h2 class="title">🗺️ Duckling Kingdom</h2>
-    <p class="sub">Follow the trail across the overworld. Tap a glowing signpost to enter a level!</p>
+    <p class="sub">Pick a language, then follow the trail. Tap a glowing signpost to enter a level!</p>
+    <div class="langbar" id="langBar"><!-- language chips injected --></div>
     <div class="maplegend">
       <span><i style="background:linear-gradient(180deg,var(--accent),#e0a52f)"></i>Available</span>
       <span><i style="background:#3a3550;filter:grayscale(.6)"></i>Locked</span>
@@ -463,6 +531,39 @@
       </div>
       <div class="console" id="console"><span class="muted">Output will appear here… press ▶ RUN</span></div>
     </div>
+  </section>
+
+  <!-- ============================= TERMINAL SCREEN ============================= -->
+  <section class="screen" id="screen-terminal">
+    <button class="navbtn" onclick="go('map')">← BACK TO MAP</button>
+    <h2 class="title" style="margin-top:14px">💻 Playground Terminal</h2>
+    <p class="sub">A real REPL. Write anything you like and run it — Python or JavaScript.</p>
+    <div class="term">
+      <div class="termbar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="tname">quackers@codequest ~ %</span>
+        <span class="spacer"></span>
+        <select class="termlang" id="termLang" onchange="termSwitch()">
+          <option value="python">🐍 Python</option>
+          <option value="javascript">🟨 JavaScript</option>
+        </select>
+      </div>
+      <div class="termout" id="termOut"></div>
+      <div class="terminput">
+        <textarea id="termIn" spellcheck="false" placeholder="Type code…  (Ctrl/⌘+Enter to run, ↑ for history)"></textarea>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn run" onclick="termRun()" style="font-size:9px">▶ RUN</button>
+          <button class="btn ghost" onclick="termClear()" style="font-size:9px">CLEAR</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= REWARDS SCREEN ============================= -->
+  <section class="screen" id="screen-rewards">
+    <h2 class="title">🎁 Rewards &amp; Unlocks</h2>
+    <p class="sub">Level up to unlock new languages, tools and cosmetics. <span id="rewardCount"></span></p>
+    <div class="rewardlist" id="rewardList"></div>
   </section>
 
   <!-- ============================= BADGES SCREEN ============================= -->
@@ -530,7 +631,7 @@
 // Each lesson has an interactive challenge. `check(output, code)` returns
 // true when the user's solution is correct. We check normalized stdout and,
 // where helpful, the code text.
-const LESSONS = [
+const PY_LESSONS = [
   {
     id: 'l1',
     icon: '🐣',
@@ -608,6 +709,89 @@ const LESSONS = [
   }
 ];
 
+// ---- JavaScript track (runs for real, natively, in the browser) ----------
+const JS_LESSONS = [
+  {
+    id: 'j1',
+    icon: '📜',
+    title: 'console.log',
+    sub: 'JavaScript speaks with console.log.',
+    xp: 60,
+    explain:
+      `JavaScript runs the web! Instead of <code>print</code>, JS uses ` +
+      `<code>console.log(...)</code> to show output. Text goes in quotes.`,
+    example: `console.log("Hello, JS!");\nconsole.log(2 + 2);`,
+    task: `Use <code>console.log</code> to print exactly:  <code>Hello, CodeQuest!</code>`,
+    starter: `// Type your code below 👇\n`,
+    hint: `Type:  console.log("Hello, CodeQuest!");`,
+    check: (out) => norm(out) === 'hello, codequest!'
+  },
+  {
+    id: 'j2',
+    icon: '📦',
+    title: 'let & const',
+    sub: 'Store values in variables.',
+    xp: 85,
+    explain:
+      `Declare variables with <code>let</code> (can change) or <code>const</code> ` +
+      `(fixed). Do math with <code>+ - * /</code>, then log the result.`,
+    example: `let a = 7;\nconst b = 3;\nconsole.log(a * b);   // 21`,
+    task: `Make <code>let a = 9</code> and <code>let b = 9</code>, then log their <b>product</b>. Output should be <code>81</code>.`,
+    starter: `let a = 9;\nlet b = 9;\n// log a times b\n`,
+    hint: `console.log(a * b);`,
+    check: (out) => norm(out) === '81'
+  },
+  {
+    id: 'j3',
+    icon: '🔁',
+    title: 'for loops',
+    sub: 'Repeat with a JS for loop.',
+    xp: 110,
+    explain:
+      `A JS for loop: <code>for (let i = 1; i &lt;= 3; i++)</code> counts 1,2,3. ` +
+      `The body in <code>{ }</code> runs each time.`,
+    example: `for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}`,
+    task: `Log the numbers <code>1</code> to <code>5</code>, each on its own line.`,
+    starter: `for (let i = 1; i <= 5; i++) {\n  // log i\n}\n`,
+    hint: `Inside the braces:  console.log(i);`,
+    check: (out) => norm(out).split(/\s+/).join(',') === '1,2,3,4,5'
+  },
+  {
+    id: 'j4',
+    icon: '⚡',
+    title: 'functions',
+    sub: 'Reusable blocks with functions.',
+    xp: 140,
+    explain:
+      `Define a function with <code>function name(x) { return ... }</code>, ` +
+      `then call it. Arrow functions <code>const f = x => x*2</code> also work.`,
+    example: `function square(x) {\n  return x * x;\n}\nconsole.log(square(5));   // 25`,
+    task: `Write <code>triple(x)</code> that returns <code>x * 3</code>, then log <code>triple(14)</code>. Output should be <code>42</code>.`,
+    starter: `function triple(x) {\n  // return x times 3\n}\n\nconsole.log(triple(14));\n`,
+    hint: `Body:  return x * 3;  then  console.log(triple(14));`,
+    check: (out) => norm(out) === '42'
+  }
+];
+
+// ---- Language tracks ------------------------------------------------------
+const TRACKS = {
+  python:     { key:'python',     name:'Python',     icon:'🐍', unlockLevel:1, lessons:PY_LESSONS },
+  javascript: { key:'javascript', name:'JavaScript', icon:'🟨', unlockLevel:2, lessons:JS_LESSONS }
+};
+// tag each lesson with its language for the code runner
+Object.values(TRACKS).forEach(t => t.lessons.forEach(l => l.lang = t.key));
+
+// Honest "coming soon" languages shown (locked) in the picker
+const COMING_SOON = [
+  {name:'C', icon:'🔧'}, {name:'C++', icon:'➕'}, {name:'Java', icon:'☕'},
+  {name:'Go', icon:'🐹'}, {name:'Rust', icon:'🦀'}, {name:'Ruby', icon:'💎'}
+];
+
+let currentTrack = 'python';
+const trackLessons = () => TRACKS[currentTrack].lessons;
+const allLessons   = () => Object.values(TRACKS).flatMap(t => t.lessons);
+const trackDone    = (key) => TRACKS[key].lessons.filter(l => state.completed.includes(l.id)).length;
+
 const BADGES = [
   { id:'first_steps', icon:'👣', name:'First Steps',   desc:'Complete your first lesson.' },
   { id:'bug_squash',  icon:'🐛', name:'Bug Squasher',  desc:'Fix an error and pass a challenge.' },
@@ -625,6 +809,19 @@ const BADGES = [
 const CHEERS = ['Quacktastic! 🦆','You nailed it!','Boom! XP get!','So proud of you!','That was clean code!','Legendary! ✨'];
 const FAILS  = ['Almost! Try again 🦆','Hmm, not quite — check the output!','Bugs happen! You got this.','Peek at the hint? 💡','Close! Read the challenge again.'];
 
+// ---- Unlockables: features/cosmetics you earn by leveling up --------------
+const UNLOCKS = [
+  { id:'track_python', level:1, icon:'🐍', name:'Python Track',        desc:'Where every coder begins.' },
+  { id:'track_js',     level:2, icon:'🟨', name:'JavaScript Track',    desc:'A whole new language to master.' },
+  { id:'terminal',     level:3, icon:'💻', name:'Playground Terminal', desc:'A real REPL — run any code you like.' },
+  { id:'theme_synth',  level:4, icon:'🌆', name:'Synthwave Theme',     desc:'Neon palette. Toggle it in Rewards.' },
+  { id:'hat',          level:5, icon:'🎩', name:'Mascot Top Hat',      desc:'Dress up Quackers in style.' },
+  { id:'theme_forest', level:6, icon:'🌲', name:'Forest Theme',        desc:'A calm green palette.' },
+  { id:'more_langs',   level:7, icon:'🧪', name:'More Languages',      desc:'C, Java, Go & friends (coming soon).' }
+];
+const unlockById = (id) => UNLOCKS.find(u => u.id === id);
+const isUnlocked_ = (id) => { const u = unlockById(id); return u ? levelFromXP(state.xp).lvl >= u.level : false; };
+
 /* ============================================================================
    STATE  (persisted in localStorage)
    ============================================================================ */
@@ -636,7 +833,10 @@ const defaultState = () => ({
   streak: 0,
   lastDay: null,          // yyyy-mm-dd of last activity
   hadError: false,        // for Bug Squasher: user hit an error at some point
-  muted: false
+  muted: false,
+  seenUnlocks: ['track_python'], // unlocks already celebrated (avoid re-popping)
+  theme: 'night',         // active theme (unlockable cosmetics)
+  hat: false              // mascot top hat toggle
 });
 
 let state = load();
@@ -695,15 +895,53 @@ function playBadge(){ [784,988,1318].forEach((f,i)=>beep(f,0.16,'triangle',i*0.1
    ============================================================================ */
 function go(screen) {
   playClick();
+  // Guard the terminal until it's unlocked
+  if (screen === 'terminal' && !isUnlocked_('terminal')) {
+    toast('💻 Terminal unlocks at Level ' + unlockById('terminal').level);
+    mascotSay('Reach Level ' + unlockById('terminal').level + ' to open the terminal!', 'idle');
+    return;
+  }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + screen).classList.add('active');
   document.querySelectorAll('nav .navbtn').forEach(b => b.classList.remove('active'));
   const nb = document.getElementById('nav-' + screen);
   if (nb) nb.classList.add('active');
-  if (screen === 'badges')  renderBadges();
-  if (screen === 'profile') renderProfile();
-  if (screen === 'map')     renderMap();
+  if (screen === 'badges')   renderBadges();
+  if (screen === 'profile')  renderProfile();
+  if (screen === 'map')      renderMap();
+  if (screen === 'rewards')  renderRewards();
+  if (screen === 'terminal') initTerminal();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================================
+   LANGUAGE SELECTOR (map screen)
+   ============================================================================ */
+function renderLangBar() {
+  const bar = document.getElementById('langBar');
+  if (!bar) return;
+  bar.innerHTML = '';
+  Object.values(TRACKS).forEach(t => {
+    const unlocked = levelFromXP(state.xp).lvl >= t.unlockLevel;
+    const chip = document.createElement('button');
+    chip.className = 'langchip' + (t.key === currentTrack ? ' active' : '') + (unlocked ? '' : ' locked');
+    const done = trackDone(t.key), total = t.lessons.length;
+    chip.innerHTML = `${t.icon} ${t.name} ` +
+      `<small>${unlocked ? done + '/' + total : 'LV ' + t.unlockLevel + ' 🔒'}</small>`;
+    chip.onclick = () => {
+      if (!unlocked) { toast(t.name + ' unlocks at Level ' + t.unlockLevel); playFail(); return; }
+      currentTrack = t.key; playClick(); renderMap();
+    };
+    bar.appendChild(chip);
+  });
+  // honest "coming soon" languages
+  COMING_SOON.forEach(l => {
+    const chip = document.createElement('button');
+    chip.className = 'langchip locked';
+    chip.innerHTML = `${l.icon} ${l.name} <small>SOON</small>`;
+    chip.onclick = () => toast(l.name + ' is coming soon! 🔧');
+    bar.appendChild(chip);
+  });
 }
 
 /* ============================================================================
@@ -711,7 +949,7 @@ function go(screen) {
    ============================================================================ */
 function isUnlocked(index) {
   if (index === 0) return true;
-  return state.completed.includes(LESSONS[index - 1].id); // previous done
+  return state.completed.includes(trackLessons()[index - 1].id); // previous done
 }
 
 /* ---- Overworld geometry ---------------------------------------------------
@@ -719,13 +957,18 @@ function isUnlocked(index) {
    a dirt path is drawn between them, with a lake and trees filling the rest.
 --------------------------------------------------------------------------- */
 const MAP_W = 960, MAP_H = 528, TILE = 48;
-const NODE_POS = [            // fractional positions of the 5 levels
-  { x: 0.10, y: 0.80 },
-  { x: 0.29, y: 0.55 },
-  { x: 0.47, y: 0.78 },
-  { x: 0.67, y: 0.50 },
-  { x: 0.89, y: 0.68 }
-];
+// Level positions are generated to fit however many lessons a track has:
+// evenly spread left→right, zig-zagging up/down along the lower two thirds.
+function genNodePos(n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const x = n === 1 ? 0.5 : 0.10 + (0.80 * i / (n - 1));
+    const y = (i % 2 === 0) ? 0.80 : 0.52;   // zig-zag
+    out.push({ x, y });
+  }
+  return out;
+}
+let NODE_POS = genNodePos(trackLessons().length);
 const LAKE = { x: 0.57, y: 0.17, rx: 0.19, ry: 0.14 };   // shimmering lake up top
 const px = (f) => f * MAP_W, py = (f) => f * MAP_H;
 
@@ -739,6 +982,7 @@ function distToSeg(x, y, x1, y1, x2, y2) {
 }
 
 let terrainCanvas = null;     // cached static terrain (drawn once)
+let terrainKey = null;        // which track/length the cached terrain is for
 let mapAnimId = null, mapT = 0;
 const treeList = [];          // {x,y,s} scattered decorations
 
@@ -859,17 +1103,23 @@ function animateMap() {
 }
 
 function renderMap() {
+  renderLangBar();
+  const lessons = trackLessons();
+
+  // regenerate node layout + terrain when the track (or its length) changes
+  const key = currentTrack + ':' + lessons.length;
+  if (terrainKey !== key) { NODE_POS = genNodePos(lessons.length); terrainCanvas = null; terrainKey = key; }
   if (!terrainCanvas) buildTerrain();
 
   // place the clickable level pins over the terrain
   const layer = document.getElementById('mapMarkers');
   layer.innerHTML = '';
   let heroIndex = 0;
-  LESSONS.forEach((lsn, i) => {
+  lessons.forEach((lsn, i) => {
     const done = state.completed.includes(lsn.id);
     const unlocked = isUnlocked(i);
     if (unlocked && !done) heroIndex = i;                    // duck stands on current level
-    else if (done && heroIndex <= i) heroIndex = Math.min(i + 1, LESSONS.length - 1);
+    else if (done && heroIndex <= i) heroIndex = Math.min(i + 1, lessons.length - 1);
     const cls = done ? 'done' : (unlocked ? 'available' : 'locked');
     const pos = NODE_POS[i];
 
@@ -900,8 +1150,9 @@ function renderMap() {
    LESSON flow
    ============================================================================ */
 function openLesson(id) {
-  const lsn = LESSONS.find(l => l.id === id);
+  const lsn = allLessons().find(l => l.id === id);
   if (!lsn) return;
+  currentTrack = lsn.lang;          // keep the map's active track in sync
   currentLesson = lsn;
   document.getElementById('lessonTitle').textContent   = lsn.icon + ' ' + lsn.title;
   document.getElementById('lessonSub').textContent     = lsn.sub;
@@ -934,6 +1185,9 @@ let pyodide = null, pyLoading = null, pyFailed = false;
 
 function updateEngineTag() {
   const tag = document.getElementById('engineTag');
+  if (!tag) return;
+  const lang = currentLesson ? currentLesson.lang : 'python';
+  if (lang === 'javascript') { tag.textContent = '● real javascript'; return; }
   if (pyodide) tag.textContent = '● real python (pyodide)';
   else if (pyFailed) tag.textContent = '● lite mode (offline)';
   else tag.textContent = '';
@@ -1126,13 +1380,40 @@ function runLite(code) {
   return { out: out.join('\n') + (out.length ? '\n' : ''), err };
 }
 
-// Unified execute: try Pyodide, fall back to Lite.
-async function execute(code) {
+/* ---- JavaScript execution — real, native, sandboxed-ish -------------------
+   We capture console.log and return {out, err}. Runs the user's code with a
+   fresh Function scope so it can't touch our app variables by name.
+--------------------------------------------------------------------------- */
+function fmtVal(v) {
+  if (typeof v === 'string') return v;
+  if (v === undefined) return 'undefined';
+  if (v === null) return 'null';
+  try { return typeof v === 'object' ? JSON.stringify(v) : String(v); }
+  catch (_) { return String(v); }
+}
+function runJS(code) {
+  const logs = [];
+  const sandboxConsole = {
+    log:  (...a) => logs.push(a.map(fmtVal).join(' ')),
+    error:(...a) => logs.push(a.map(fmtVal).join(' ')),
+    warn: (...a) => logs.push(a.map(fmtVal).join(' ')),
+    info: (...a) => logs.push(a.map(fmtVal).join(' '))
+  };
+  let err = null;
   try {
-    return await runPython(code);
-  } catch (e) {
-    return runLite(code);
-  }
+    // eslint-disable-next-line no-new-func
+    const fn = new Function('console', '"use strict";\n' + code);
+    fn(sandboxConsole);
+  } catch (e) { err = String(e.message || e); }
+  return { out: logs.join('\n') + (logs.length ? '\n' : ''), err };
+}
+
+// Unified execute: dispatch by language. Python → Pyodide (Lite fallback).
+async function execute(code, lang) {
+  lang = lang || (currentLesson ? currentLesson.lang : 'python');
+  if (lang === 'javascript') return runJS(code);
+  try { return await runPython(code); }
+  catch (e) { return runLite(code); }
 }
 
 /* ---- RUN button ---------------------------------------------------------- */
@@ -1226,6 +1507,149 @@ function levelUp(newLvl) {
   burstConfetti(140);
   showModal('🎉', 'LEVEL UP!', `You reached Level ${newLvl} — ${levelName(newLvl)}!`);
   mascotSay('LEVEL UP! 🎉', 'cheer', 4000);
+  checkUnlocks();     // did this level grant a new reward?
+}
+
+/* ============================================================================
+   UNLOCKABLES — features/cosmetics earned by leveling up
+   ============================================================================ */
+function checkUnlocks() {
+  const lvl = levelFromXP(state.xp).lvl;
+  let unlockedSomething = false;
+  UNLOCKS.forEach(u => {
+    if (lvl >= u.level && !state.seenUnlocks.includes(u.id)) {
+      state.seenUnlocks.push(u.id);
+      unlockedSomething = true;
+      playBadge(); burstConfetti(120);
+      setTimeout(() => showModal(u.icon, 'NEW UNLOCK! 🎁', u.name + ' — ' + u.desc), 300);
+    }
+  });
+  if (unlockedSomething) { save(); refreshHUD(); }
+}
+
+/* ============================================================================
+   REWARDS screen
+   ============================================================================ */
+function renderRewards() {
+  const list = document.getElementById('rewardList');
+  const lvl = levelFromXP(state.xp).lvl;
+  list.innerHTML = '';
+  UNLOCKS.forEach(u => {
+    const on = lvl >= u.level;
+    const row = document.createElement('div');
+    row.className = 'reward ' + (on ? 'on' : 'off');
+    let toggle = '';
+    if (on && u.id === 'theme_synth') toggle = `<button class="rtoggle" onclick="setTheme('${state.theme==='synth'?'night':'synth'}')">${state.theme==='synth'?'ON':'OFF'}</button>`;
+    if (on && u.id === 'theme_forest') toggle = `<button class="rtoggle" onclick="setTheme('${state.theme==='forest'?'night':'forest'}')">${state.theme==='forest'?'ON':'OFF'}</button>`;
+    if (on && u.id === 'hat') toggle = `<button class="rtoggle" onclick="toggleHat()">${state.hat?'ON':'OFF'}</button>`;
+    if (on && u.id === 'terminal') toggle = `<button class="rtoggle" onclick="go('terminal')">OPEN</button>`;
+    row.innerHTML =
+      `<span class="rico">${u.icon}</span>
+       <div><div class="rname">${u.name}</div><div class="rdesc">${u.desc}</div></div>
+       <span class="rstate">${on ? 'UNLOCKED' : 'LV ' + u.level}</span>${toggle}`;
+    list.appendChild(row);
+  });
+  const count = UNLOCKS.filter(u => lvl >= u.level).length;
+  document.getElementById('rewardCount').textContent = `(${count}/${UNLOCKS.length} unlocked)`;
+}
+
+/* ---- Cosmetic unlocks: themes + mascot hat ---- */
+const THEMES = {
+  night:  {},   // default (defined in :root)
+  synth:  { '--bg':'#17081f','--bg-2':'#1e0a2b','--panel':'#2a123d','--panel-2':'#3a1a52',
+            '--accent':'#ff6ec7','--accent-2':'#4be1ff','--pink':'#ff9de2','--purple':'#b06cff' },
+  forest: { '--bg':'#0e1a12','--bg-2':'#122317','--panel':'#183024','--panel-2':'#1f4030',
+            '--accent':'#ffd76a','--accent-2':'#7fe0a0','--pink':'#f5a97f','--purple':'#8fce8f' }
+};
+function applyTheme() {
+  const root = document.documentElement;
+  // clear any previously-set overrides, then apply current theme
+  Object.keys(THEMES.synth).forEach(k => root.style.removeProperty(k));
+  const t = THEMES[state.theme] || {};
+  Object.entries(t).forEach(([k, v]) => root.style.setProperty(k, v));
+}
+function setTheme(name) {
+  if ((name === 'synth' && !isUnlocked_('theme_synth')) ||
+      (name === 'forest' && !isUnlocked_('theme_forest'))) { toast('Locked!'); return; }
+  state.theme = name; save(); applyTheme(); playClick();
+  toast(name === 'night' ? 'Default theme' : name[0].toUpperCase()+name.slice(1)+' theme on! 🎨');
+  renderRewards();
+}
+function applyHat() {
+  document.querySelectorAll('.duck').forEach(d => {
+    d.dataset.hat = state.hat ? '1' : '';
+  });
+  // hat on the map hero + fixed mascot via a ::before-like overlay span
+  const hero = document.getElementById('mapHero');
+  if (hero) hero.textContent = (state.hat ? '🎩' : '') + '🦆';
+  const mDuck = document.querySelector('#mascot .duck');
+  if (mDuck) mDuck.textContent = (state.hat ? '🎩' : '') + '🦆';
+}
+function toggleHat() {
+  if (!isUnlocked_('hat')) { toast('Locked!'); return; }
+  state.hat = !state.hat; save(); applyHat(); playClick();
+  toast(state.hat ? 'Lookin\' sharp! 🎩' : 'Hat off');
+  renderRewards();
+}
+
+/* ============================================================================
+   TERMINAL / PLAYGROUND  (an unlockable REPL)
+   ============================================================================ */
+let termLang = 'python';
+let termHistory = [], termHistIdx = -1, termReady = false;
+function initTerminal() {
+  if (termReady) return;
+  termReady = true;
+  const out = document.getElementById('termOut');
+  out.innerHTML =
+    `<div class="sys">CodeQuest Playground — a real ${termLang === 'python' ? 'Python' : 'JavaScript'} REPL 🦆</div>` +
+    `<div class="sys">Type code below and press RUN (or Ctrl/⌘+Enter). Try:  ` +
+    (termLang === 'python' ? `print("hi")</div>` : `console.log("hi")</div>`);
+  const inp = document.getElementById('termIn');
+  inp.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); termRun(); }
+    else if (e.key === 'ArrowUp' && inp.selectionStart === 0 && termHistory.length) {
+      e.preventDefault(); termHistIdx = Math.max(0, termHistIdx - 1); inp.value = termHistory[termHistIdx] || '';
+    } else if (e.key === 'ArrowDown' && termHistIdx >= 0) {
+      e.preventDefault(); termHistIdx = Math.min(termHistory.length, termHistIdx + 1); inp.value = termHistory[termHistIdx] || '';
+    }
+  });
+}
+function termSwitch() {
+  termLang = document.getElementById('termLang').value;
+  const out = document.getElementById('termOut');
+  out.innerHTML += `<div class="sys">— switched to ${termLang === 'python' ? 'Python 🐍' : 'JavaScript 🟨'} —</div>`;
+  out.scrollTop = out.scrollHeight;
+}
+async function termRun() {
+  const inp = document.getElementById('termIn');
+  const out = document.getElementById('termOut');
+  const code = inp.value;
+  if (!code.trim()) return;
+  termHistory.push(code); termHistIdx = termHistory.length;
+  // echo the command
+  code.split('\n').forEach(line => {
+    const el = document.createElement('div'); el.className = 'cmd'; el.textContent = line; out.appendChild(el);
+  });
+  const runBtnRunning = document.createElement('div'); runBtnRunning.className = 'sys'; runBtnRunning.textContent = '…running';
+  out.appendChild(runBtnRunning); out.scrollTop = out.scrollHeight;
+
+  const res = await execute(code, termLang);
+  out.removeChild(runBtnRunning);
+  if (res.err) {
+    const el = document.createElement('div'); el.className = 'rerr'; el.textContent = '🐛 ' + res.err; out.appendChild(el);
+    playFail();
+  } else {
+    const text = res.out.replace(/\n+$/, '');
+    const el = document.createElement('div'); el.className = 'res';
+    el.textContent = text || '(no output)'; out.appendChild(el);
+    playClick();
+  }
+  out.scrollTop = out.scrollHeight;
+  inp.value = ''; inp.focus();
+}
+function termClear() {
+  document.getElementById('termOut').innerHTML = '<div class="sys">Cleared. 🦆</div>';
 }
 
 /* ---- Streak logic -------------------------------------------------------- */
@@ -1276,7 +1700,7 @@ function checkBadges(ctx = {}) {
 
   if (done >= 1) grantBadge('first_steps');
   if (done >= 3) grantBadge('halfway');
-  if (done >= LESSONS.length) grantBadge('graduate');
+  if (trackDone('python') >= TRACKS.python.lessons.length) grantBadge('graduate');
   if (state.completed.includes('l3')) grantBadge('loopmaster');
   if (state.hadError && ctx.justCompleted) grantBadge('bug_squash');
   if (lvl >= 5) grantBadge('level5');
@@ -1310,7 +1734,7 @@ function renderProfile() {
   document.getElementById('profLvl').textContent =
     `Level ${L.lvl} — ${levelName(L.lvl)}`;
   document.getElementById('profMeta').textContent =
-    `${state.xp} XP · ${state.badges.length} badges · ${state.completed.length}/${LESSONS.length} lessons`;
+    `${state.xp} XP · ${state.badges.length} badges · ${state.completed.length}/${allLessons().length} lessons`;
   const pct = ((state.xp - L.floor) / (L.next - L.floor)) * 100;
   document.getElementById('profFill').style.width = pct + '%';
   document.getElementById('profXpText').textContent =
@@ -1344,6 +1768,9 @@ function refreshHUD() {
   const cur = state.xp - L.floor, span = L.next - L.floor;
   document.getElementById('xpProgText').textContent = cur + '/' + span;
   document.getElementById('xpFill').style.width = (cur / span * 100) + '%';
+  // reveal the terminal nav button once it's unlocked
+  const tnav = document.getElementById('nav-terminal');
+  if (tnav) tnav.style.display = isUnlocked_('terminal') ? '' : 'none';
 }
 
 /* ============================================================================
@@ -1368,13 +1795,28 @@ function mascotSay(text, mood='idle', ms=3500) {
 /* ============================================================================
    MODAL + toast + FX
    ============================================================================ */
+// Celebrations can stack (level-up + unlock + badge at once), so queue them.
+let modalQueue = [], modalOpen = false;
 function showModal(icon, title, text) {
-  document.getElementById('modalIcon').textContent = icon;
-  document.getElementById('modalTitle').textContent = title;
-  document.getElementById('modalText').textContent = text;
-  document.getElementById('overlay').classList.add('show');
+  modalQueue.push({ icon, title, text });
+  if (!modalOpen) drainModal();
 }
-function closeModal() { document.getElementById('overlay').classList.remove('show'); playClick(); }
+function drainModal() {
+  if (!modalQueue.length) { modalOpen = false; return; }
+  modalOpen = true;
+  const m = modalQueue.shift();
+  document.getElementById('modalIcon').textContent = m.icon;
+  document.getElementById('modalTitle').textContent = m.title;
+  document.getElementById('modalText').textContent = m.text;
+  const ov = document.getElementById('overlay');
+  ov.classList.remove('show'); void ov.offsetWidth;   // restart entrance animation
+  ov.classList.add('show');
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('show');
+  playClick();
+  setTimeout(drainModal, 260);   // show the next queued celebration, if any
+}
 
 let toastTimer = null;
 function toast(msg) {
@@ -1445,7 +1887,9 @@ function toggleMute() {
 function resetProgress() {
   if (!confirm('Reset ALL progress, XP, streak and badges? This cannot be undone.')) return;
   state = defaultState();
+  currentTrack = 'python';
   save();
+  applyTheme(); applyHat();
   refreshHUD(); renderMap(); renderProfile(); renderBadges();
   toast('Progress reset — fresh start! 🦆');
   mascotSay('New adventure begins!', 'idle');
@@ -1468,6 +1912,13 @@ document.addEventListener('click', () => { const c = ac(); if (c && c.state === 
    ============================================================================ */
 function boot() {
   reconcileStreak();
+  // Mark already-earned unlocks as "seen" so we don't re-pop them on reload,
+  // but still celebrate any that are genuinely new since last visit.
+  const lvl = levelFromXP(state.xp).lvl;
+  UNLOCKS.forEach(u => { if (lvl >= u.level && !state.seenUnlocks.includes(u.id)) state.seenUnlocks.push(u.id); });
+  save();
+  applyTheme();
+  applyHat();
   refreshHUD();
   renderMap();
   checkBadges();          // in case time-based badges (night owl/early bird) apply
