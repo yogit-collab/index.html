@@ -148,71 +148,88 @@
   h2.title { font-family: var(--pixel); font-size: 16px; color: var(--accent-2); text-shadow: 2px 2px 0 #0007; margin: 8px 0 4px; }
   p.sub { color: var(--ink-dim); margin: 0 0 18px; }
 
-  /* ============================ MAP ============================= */
-  .mapwrap { position: relative; padding: 10px 0 30px; }
-  .path {
-    display: flex; flex-direction: column; gap: 0; position: relative;
+  /* ============================ OVERWORLD MAP ============================= */
+  /* A top-down 8-bit overworld (Zelda-style): terrain painted on a <canvas>,
+     with clickable level markers overlaid in an HTML layer on top. */
+  .overworld {
+    position: relative; width: 100%; max-width: 960px; margin: 6px auto 8px;
+    aspect-ratio: 960 / 528;
+    border: 4px solid #000; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 10px 0 #00000055, inset 0 0 0 3px #ffffff11;
+    image-rendering: pixelated;
+    touch-action: manipulation;
   }
-  .node {
-    position: relative; display: flex; align-items: center; gap: 18px;
-    padding: 10px 0;
-  }
-  .node:nth-child(even) { flex-direction: row-reverse; text-align: right; }
-  .node:nth-child(even) .nodecard { text-align: left; }
+  #mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-  .orb {
-    --sz: 84px;
-    width: var(--sz); height: var(--sz); flex: none;
-    border-radius: 18px;
+  .markers { position: absolute; inset: 0; }               /* overlay for level pins */
+  .wnode {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; background: none; border: none; padding: 0;
+    z-index: 2;
+  }
+  .wnode[disabled] { cursor: not-allowed; }
+
+  /* the pin/gem the player taps */
+  .pin {
+    --sz: 56px;
+    width: var(--sz); height: var(--sz);
     display: grid; place-items: center;
-    font-family: var(--pixel); font-size: 22px;
-    border: 3px solid #000;
-    box-shadow: 0 8px 0 #00000066, inset 0 4px 0 #ffffff22;
-    cursor: pointer; position: relative;
-    transition: transform .12s;
-    background: var(--panel);
+    font-size: 26px; border-radius: 14px; border: 3px solid #000;
+    box-shadow: 0 6px 0 #00000066, inset 0 3px 0 #ffffff2a;
+    position: relative; transition: transform .12s;
+    background: #4a4468;
   }
-  .orb:hover { transform: translateY(-4px) rotate(-2deg); }
-  .orb:active { transform: translateY(2px); }
-  .orb .emoji { filter: drop-shadow(0 2px 0 #0008); }
-  .orb .lvlno { position:absolute; top:-10px; left:-10px; background:var(--purple); color:#fff; font-size:9px; padding:4px 5px; border-radius:6px; border:2px solid #000;}
-
-  .orb.locked { background: var(--locked); cursor: not-allowed; filter: grayscale(.7) brightness(.7); box-shadow: 0 8px 0 #00000066; }
-  .orb.locked:hover { transform: none; }
-  .orb.available { background: linear-gradient(180deg, var(--blue), #2f7fd0); animation: pulseGlow 1.8s ease-in-out infinite; }
-  .orb.done { background: linear-gradient(180deg, var(--accent-2), #2fa876); }
-  .orb.done::after {
+  .wnode:not([disabled]):hover .pin { transform: translateY(-5px) rotate(-3deg); }
+  .wnode:not([disabled]):active .pin { transform: translateY(2px); }
+  .pin .lvlno {
+    position: absolute; top: -12px; left: -12px; background: var(--purple); color: #fff;
+    font-family: var(--pixel); font-size: 9px; padding: 4px 5px; border-radius: 6px; border: 2px solid #000;
+  }
+  .pin.locked  { background: #3a3550; filter: grayscale(.6) brightness(.75); }
+  .pin.available {
+    background: linear-gradient(180deg, var(--accent), #e0a52f);
+    animation: pinGlow 1.6s ease-in-out infinite;
+  }
+  .pin.done { background: linear-gradient(180deg, var(--accent-2), #2fa876); }
+  .pin.done::after {
     content: "✓"; position: absolute; bottom: -8px; right: -8px;
-    background: var(--accent); color:#2a1d00; font-size: 12px; width: 26px; height: 26px;
-    display: grid; place-items:center; border-radius: 50%; border: 3px solid #000;
+    background: var(--accent); color: #2a1d00; font-family: var(--pixel); font-size: 10px;
+    width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 3px solid #000;
   }
-  @keyframes pulseGlow {
-    0%,100% { box-shadow: 0 8px 0 #00000066, 0 0 0 0 #5cc2ff88; }
-    50%     { box-shadow: 0 8px 0 #00000066, 0 0 26px 6px #5cc2ff66; }
+  @keyframes pinGlow {
+    0%,100% { box-shadow: 0 6px 0 #00000066, 0 0 0 0 #ffcb4700; transform: translateY(0); }
+    50%     { box-shadow: 0 6px 0 #00000066, 0 0 22px 6px #ffcb4788; transform: translateY(-4px); }
+  }
+  /* little name plate under each pin */
+  .wnode .plate {
+    font-family: var(--pixel); font-size: 8px; color: var(--ink);
+    background: #14121fcc; border: 2px solid #000; border-radius: 6px;
+    padding: 4px 6px; white-space: nowrap; box-shadow: 0 3px 0 #00000055;
+    max-width: 130px; text-overflow: ellipsis; overflow: hidden;
+  }
+  .wnode[disabled] .plate { color: var(--ink-dim); }
+
+  /* the duck adventurer standing on the current level */
+  #mapHero {
+    position: absolute; transform: translate(-50%, -110%);
+    font-size: 34px; z-index: 3; pointer-events: none;
+    filter: drop-shadow(0 4px 3px #0009);
+    animation: bob 1.6s ease-in-out infinite;
+    transition: left .6s cubic-bezier(.3,.9,.3,1), top .6s cubic-bezier(.3,.9,.3,1);
   }
 
-  .nodecard {
-    background: var(--panel); border: 3px solid #000; border-radius: 12px;
-    padding: 12px 16px; flex: 1; box-shadow: 0 6px 0 #00000055;
-    max-width: 520px;
+  .maplegend {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    font-family: var(--pixel); font-size: 8px; color: var(--ink-dim); margin: 4px 0 2px;
   }
-  .nodecard h3 { font-family: var(--pixel); font-size: 11px; margin: 0 0 6px; color: var(--accent); }
-  .nodecard p { margin: 0; color: var(--ink-dim); font-size: 18px; line-height: 1.1; }
-  .nodecard .badge-xp { font-family: var(--pixel); font-size: 8px; color: var(--accent-2); margin-top:8px; display:inline-block;}
-  .node.locked .nodecard { opacity: .55; }
+  .maplegend span { display: inline-flex; align-items: center; gap: 5px; }
+  .maplegend i { width: 12px; height: 12px; border: 2px solid #000; border-radius: 3px; display: inline-block; }
 
-  /* connecting dotted trail */
-  .node::before {
-    content:""; position:absolute; left: 41px; top: -10px; bottom: -10px; width: 4px;
-    background: repeating-linear-gradient(#ffffff22 0 6px, transparent 6px 14px);
-    z-index:-1;
-  }
-  .node:nth-child(even)::before { left: auto; right: 41px; }
-  .node:first-child::before { display:none; }
   @media (max-width: 620px) {
-    .node, .node:nth-child(even) { flex-direction: row; text-align:left; }
-    .node::before, .node:nth-child(even)::before { left: 41px; right:auto; }
-    .orb { --sz: 68px; font-size: 18px; }
+    .pin { --sz: 44px; font-size: 20px; }
+    .wnode .plate { font-size: 7px; max-width: 92px; }
+    #mapHero { font-size: 26px; }
   }
 
   /* ============================ LESSON ============================= */
@@ -406,9 +423,18 @@
 <main>
   <!-- ============================= MAP SCREEN ============================= -->
   <section class="screen active" id="screen-map">
-    <h2 class="title">🗺️ Your Learning Journey</h2>
-    <p class="sub">Tap a glowing level to start. Complete challenges to unlock the path ahead!</p>
-    <div class="mapwrap"><div class="path" id="mapPath"><!-- levels injected --></div></div>
+    <h2 class="title">🗺️ Duckling Kingdom</h2>
+    <p class="sub">Follow the trail across the overworld. Tap a glowing signpost to enter a level!</p>
+    <div class="maplegend">
+      <span><i style="background:linear-gradient(180deg,var(--accent),#e0a52f)"></i>Available</span>
+      <span><i style="background:#3a3550;filter:grayscale(.6)"></i>Locked</span>
+      <span><i style="background:linear-gradient(180deg,var(--accent-2),#2fa876)"></i>Cleared</span>
+    </div>
+    <div class="overworld">
+      <canvas id="mapCanvas" width="960" height="528"></canvas>
+      <div class="markers" id="mapMarkers"><!-- level pins injected --></div>
+      <div id="mapHero">🦆</div>
+    </div>
   </section>
 
   <!-- ============================= LESSON SCREEN ============================= -->
@@ -687,28 +713,187 @@ function isUnlocked(index) {
   if (index === 0) return true;
   return state.completed.includes(LESSONS[index - 1].id); // previous done
 }
+
+/* ---- Overworld geometry ---------------------------------------------------
+   Logical canvas is 960x528. Each level sits at a fractional coordinate;
+   a dirt path is drawn between them, with a lake and trees filling the rest.
+--------------------------------------------------------------------------- */
+const MAP_W = 960, MAP_H = 528, TILE = 48;
+const NODE_POS = [            // fractional positions of the 5 levels
+  { x: 0.10, y: 0.80 },
+  { x: 0.29, y: 0.55 },
+  { x: 0.47, y: 0.78 },
+  { x: 0.67, y: 0.50 },
+  { x: 0.89, y: 0.68 }
+];
+const LAKE = { x: 0.57, y: 0.17, rx: 0.19, ry: 0.14 };   // shimmering lake up top
+const px = (f) => f * MAP_W, py = (f) => f * MAP_H;
+
+// deterministic pseudo-random so terrain is stable between renders
+function rnd(seed) { const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function distToSeg(x, y, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, L2 = dx*dx + dy*dy || 1;
+  let t = ((x - x1) * dx + (y - y1) * dy) / L2; t = Math.max(0, Math.min(1, t));
+  const px_ = x1 + t*dx, py_ = y1 + t*dy;
+  return Math.hypot(x - px_, y - py_);
+}
+
+let terrainCanvas = null;     // cached static terrain (drawn once)
+let mapAnimId = null, mapT = 0;
+const treeList = [];          // {x,y,s} scattered decorations
+
+// Build the static terrain layer once (grass + path + lake bed + trees).
+function buildTerrain() {
+  terrainCanvas = document.createElement('canvas');
+  terrainCanvas.width = MAP_W; terrainCanvas.height = MAP_H;
+  const g = terrainCanvas.getContext('2d');
+
+  // 1) grass — two-tone checker for that 8-bit look
+  for (let ty = 0; ty < MAP_H / TILE; ty++) {
+    for (let tx = 0; tx < MAP_W / TILE; tx++) {
+      g.fillStyle = ((tx + ty) % 2) ? '#2f6b46' : '#357a4f';
+      g.fillRect(tx*TILE, ty*TILE, TILE, TILE);
+      // sprinkle a few darker grass blades
+      if (rnd(tx*7 + ty*13) > 0.72) {
+        g.fillStyle = '#26583a';
+        const bx = tx*TILE + rnd(tx+ty)*TILE, by = ty*TILE + rnd(tx*2+ty)*TILE;
+        g.fillRect(bx, by, 4, 6); g.fillRect(bx+6, by+3, 4, 6);
+      }
+    }
+  }
+
+  // 2) dirt path connecting the level nodes
+  const pts = NODE_POS.map(n => ({ x: px(n.x), y: py(n.y) }));
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = '#8a6a3d'; g.lineWidth = 30;               // path border
+  strokePath(g, pts);
+  g.strokeStyle = '#c69a5b'; g.lineWidth = 20;               // path fill
+  strokePath(g, pts);
+  // dashed lighter centre for a trodden look
+  g.strokeStyle = '#d8b478'; g.lineWidth = 5; g.setLineDash([2, 16]);
+  strokePath(g, pts); g.setLineDash([]);
+
+  // 3) lake bed (sand rim + water base; shimmer is animated on top later)
+  const lx = px(LAKE.x), ly = py(LAKE.y), lrx = px(LAKE.rx), lry = py(LAKE.ry);
+  g.fillStyle = '#c9b16a';                                   // sandy shore
+  ellipse(g, lx, ly, lrx + 10, lry + 8); g.fill();
+  g.fillStyle = '#2f7fd0';                                   // water
+  ellipse(g, lx, ly, lrx, lry); g.fill();
+  g.fillStyle = '#3c93e6';
+  ellipse(g, lx, ly - lry*0.25, lrx*0.8, lry*0.55); g.fill();
+
+  // 4) trees — scattered, avoiding path, nodes and lake
+  treeList.length = 0;
+  for (let ty = 0; ty < MAP_H / TILE; ty++) {
+    for (let tx = 0; tx < MAP_W / TILE; tx++) {
+      const cx = tx*TILE + TILE/2, cy = ty*TILE + TILE/2;
+      if (rnd(tx*31 + ty*17) < 0.74) continue;               // sparse
+      // keep clear of the winding path
+      let nearPath = false;
+      for (let k = 0; k < pts.length - 1; k++)
+        if (distToSeg(cx, cy, pts[k].x, pts[k].y, pts[k+1].x, pts[k+1].y) < 46) { nearPath = true; break; }
+      if (nearPath) continue;
+      // keep clear of nodes
+      if (pts.some(p => Math.hypot(cx-p.x, cy-p.y) < 70)) continue;
+      // keep out of the lake
+      if (((cx-lx)**2)/((lrx+14)**2) + ((cy-ly)**2)/((lry+12)**2) < 1) continue;
+      treeList.push({ x: cx + (rnd(tx+ty)-0.5)*12, y: cy + (rnd(tx*3+ty)-0.5)*12, s: 0.85 + rnd(tx*5+ty)*0.4 });
+    }
+  }
+  treeList.sort((a, b) => a.y - b.y);
+  treeList.forEach(t => drawTree(g, t.x, t.y, t.s));
+
+  // 5) soft vignette so the UI frames the world
+  const vg = g.createRadialGradient(MAP_W/2, MAP_H/2, MAP_H*0.35, MAP_W/2, MAP_H/2, MAP_H*0.8);
+  vg.addColorStop(0, '#00000000'); vg.addColorStop(1, '#00000055');
+  g.fillStyle = vg; g.fillRect(0, 0, MAP_W, MAP_H);
+}
+function strokePath(g, pts) {
+  g.beginPath(); g.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    const mx = (pts[i-1].x + pts[i].x) / 2, my = (pts[i-1].y + pts[i].y) / 2;
+    g.quadraticCurveTo(pts[i-1].x, pts[i-1].y, mx, my);
+  }
+  g.lineTo(pts[pts.length-1].x, pts[pts.length-1].y); g.stroke();
+}
+function ellipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI*2); }
+function drawTree(g, x, y, s) {
+  g.fillStyle = '#00000033'; ellipse(g, x, y + 14*s, 16*s, 6*s); g.fill();   // shadow
+  g.fillStyle = '#6b4a2a'; g.fillRect(x - 3*s, y, 6*s, 14*s);                // trunk
+  g.fillStyle = '#245c39';                                                   // canopy
+  ellipse(g, x, y - 6*s, 16*s, 14*s); g.fill();
+  g.fillStyle = '#2e7346';
+  ellipse(g, x - 5*s, y - 10*s, 9*s, 8*s); g.fill();
+  g.fillStyle = '#38855222';
+  ellipse(g, x + 4*s, y - 12*s, 7*s, 6*s); g.fill();
+}
+
+// Animation loop: blit static terrain, then draw moving water shimmer.
+function animateMap() {
+  const cv = document.getElementById('mapCanvas');
+  if (!cv || !document.getElementById('screen-map').classList.contains('active')) {
+    mapAnimId = null; return;                                // stop when off-screen
+  }
+  const g = cv.getContext('2d');
+  mapT += 0.03;
+  g.clearRect(0, 0, MAP_W, MAP_H);
+  g.drawImage(terrainCanvas, 0, 0);
+
+  // animated shimmer highlights clipped to the lake
+  const lx = px(LAKE.x), ly = py(LAKE.y), lrx = px(LAKE.rx), lry = py(LAKE.ry);
+  g.save(); ellipse(g, lx, ly, lrx, lry); g.clip();
+  g.strokeStyle = '#bfe4ff88'; g.lineWidth = 3; g.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    const yy = ly - lry + (i + 0.5) * (lry*2/5);
+    const off = Math.sin(mapT + i) * 14;
+    g.beginPath();
+    g.moveTo(lx - lrx*0.6 + off, yy);
+    g.lineTo(lx - lrx*0.15 + off, yy);
+    g.moveTo(lx + lrx*0.1 + off, yy + 4);
+    g.lineTo(lx + lrx*0.5 + off, yy + 4);
+    g.stroke();
+  }
+  g.restore();
+
+  mapAnimId = requestAnimationFrame(animateMap);
+}
+
 function renderMap() {
-  const path = document.getElementById('mapPath');
-  path.innerHTML = '';
+  if (!terrainCanvas) buildTerrain();
+
+  // place the clickable level pins over the terrain
+  const layer = document.getElementById('mapMarkers');
+  layer.innerHTML = '';
+  let heroIndex = 0;
   LESSONS.forEach((lsn, i) => {
     const done = state.completed.includes(lsn.id);
     const unlocked = isUnlocked(i);
+    if (unlocked && !done) heroIndex = i;                    // duck stands on current level
+    else if (done && heroIndex <= i) heroIndex = Math.min(i + 1, LESSONS.length - 1);
     const cls = done ? 'done' : (unlocked ? 'available' : 'locked');
+    const pos = NODE_POS[i];
 
-    const node = document.createElement('div');
-    node.className = 'node' + (unlocked ? '' : ' locked');
-    node.innerHTML = `
-      <div class="orb ${cls}" ${unlocked ? `onclick="openLesson('${lsn.id}')"` : ''}>
-        <span class="lvlno">${i+1}</span>
-        <span class="emoji">${unlocked ? lsn.icon : '🔒'}</span>
-      </div>
-      <div class="nodecard">
-        <h3>${lsn.title}</h3>
-        <p>${lsn.sub}</p>
-        <span class="badge-xp">${done ? '✓ COMPLETE' : (unlocked ? '+' + lsn.xp + ' XP' : 'LOCKED')}</span>
-      </div>`;
-    path.appendChild(node);
+    const btn = document.createElement('button');
+    btn.className = 'wnode';
+    btn.style.left = (pos.x * 100) + '%';
+    btn.style.top  = (pos.y * 100) + '%';
+    if (!unlocked) btn.disabled = true;
+    btn.title = unlocked ? lsn.title : 'Locked — clear the previous level first';
+    btn.innerHTML =
+      `<div class="pin ${cls}"><span class="lvlno">${i+1}</span>${unlocked ? lsn.icon : '🔒'}</div>` +
+      `<div class="plate">${done ? '✓ ' : ''}${lsn.title}</div>`;
+    if (unlocked) btn.addEventListener('click', () => openLesson(lsn.id));
+    layer.appendChild(btn);
   });
+
+  // move the duck adventurer onto the current level
+  const hero = document.getElementById('mapHero');
+  const hp = NODE_POS[heroIndex];
+  hero.style.left = (hp.x * 100) + '%';
+  hero.style.top  = (hp.y * 100) + '%';
+
+  // (re)start the terrain animation loop
+  if (!mapAnimId) mapAnimId = requestAnimationFrame(animateMap);
 }
 
 /* ============================================================================
