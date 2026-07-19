@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeQuest 🦆 — Learn to Code, Have Fun</title>
+<!--
+  ============================================================================
+  CodeQuest — a free, gamified coding-learning platform.
+  Single self-contained file: HTML + CSS + JS all inline. No build step.
+  Runs by simply opening index.html in a browser.
+
+  - Real Python runs in-browser via Pyodide (loaded lazily from CDN).
+  - If Pyodide can't load (offline), we fall back to a lightweight local
+    output-checker so lessons still work.
+  - Progress (XP, level, streak, badges, completed lessons) persists in
+    localStorage.
+  ============================================================================
+-->
+<style>
+  /* ---- Retro pixel font (system fallback if CDN blocked) ------------- */
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+  :root {
+    --bg:        #14121f;   /* deep cozy night */
+    --bg-2:      #1d1a2e;
+    --panel:     #241f38;
+    --panel-2:   #2e2748;
+    --ink:       #efe9ff;
+    --ink-dim:   #b6acd6;
+    --accent:    #ffcb47;   /* warm gold */
+    --accent-2:  #6ce5b1;   /* mint */
+    --pink:      #ff7ac6;
+    --blue:      #5cc2ff;
+    --purple:    #a97bff;
+    --red:       #ff6b6b;
+    --locked:    #3a3550;
+    --shadow:    rgba(0,0,0,.45);
+    --pixel:     'Press Start 2P', monospace;
+    --read:      'VT323', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--read);
+    font-size: 20px;
+    -webkit-font-smoothing: none;
+    image-rendering: pixelated;
+    overflow-x: hidden;
+  }
+
+  /* Animated starry gradient backdrop */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(2px 2px at 20% 30%, #ffffff55 50%, transparent 51%),
+      radial-gradient(2px 2px at 70% 60%, #ffffff44 50%, transparent 51%),
+      radial-gradient(2px 2px at 40% 80%, #ffffff33 50%, transparent 51%),
+      radial-gradient(2px 2px at 85% 20%, #ffffff44 50%, transparent 51%),
+      radial-gradient(1200px 800px at 80% -10%, #2b2450 0%, transparent 60%),
+      radial-gradient(1000px 700px at 0% 110%, #241d3f 0%, transparent 60%),
+      var(--bg);
+    background-size: 300px 300px, 250px 250px, 200px 200px, 350px 350px, 100% 100%, 100% 100%, 100% 100%;
+    animation: drift 60s linear infinite;
+    z-index: -2;
+  }
+  @keyframes drift {
+    from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+    to   { background-position: 300px 300px, -250px 250px, 200px -200px, -350px 350px, 0 0, 0 0, 0 0; }
+  }
+
+  .pixel { font-family: var(--pixel); }
+
+  /* ============================ TOP BAR ============================= */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 18px;
+    background: linear-gradient(180deg, #201b33ee, #201b33cc);
+    border-bottom: 3px solid #0000;
+    border-image: repeating-linear-gradient(90deg, var(--accent) 0 10px, var(--pink) 10px 20px) 3;
+    backdrop-filter: blur(4px);
+  }
+  .logo {
+    font-family: var(--pixel);
+    font-size: 15px;
+    color: var(--accent);
+    text-shadow: 2px 2px 0 #00000088, 0 0 10px #ffcb4755;
+    letter-spacing: 1px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo .duck { animation: bob 1.6s ease-in-out infinite; display:inline-block; }
+
+  .topstats { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chip {
+    font-family: var(--pixel); font-size: 10px;
+    background: var(--panel); border: 2px solid #00000055;
+    padding: 8px 10px; border-radius: 8px;
+    box-shadow: inset 0 -3px 0 #00000044;
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .chip .lbl { color: var(--ink-dim); }
+  .chip .val { color: var(--accent); }
+  #streakChip .val { color: var(--red); }
+  #streakChip .flame { display:inline-block; animation: flicker .5s ease-in-out infinite alternate; }
+
+  /* XP bar in header */
+  .xpwrap { min-width: 160px; }
+  .xpbar {
+    height: 14px; background: #0d0b16; border: 2px solid #000; border-radius: 8px;
+    overflow: hidden; box-shadow: inset 0 2px 0 #ffffff11;
+  }
+  .xpfill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    background-size: 200% 100%;
+    box-shadow: 0 0 10px var(--accent-2);
+    transition: width .8s cubic-bezier(.2,.9,.2,1);
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 200% 0; } }
+  .xptext { font-family: var(--pixel); font-size: 8px; color: var(--ink-dim); margin-top: 4px; text-align:center;}
+
+  /* Nav buttons */
+  nav { display:flex; gap:8px; }
+  .navbtn {
+    font-family: var(--pixel); font-size: 9px; cursor: pointer;
+    background: var(--panel-2); color: var(--ink);
+    border: 2px solid #00000055; border-radius: 8px; padding: 9px 11px;
+    box-shadow: inset 0 -3px 0 #00000055; transition: transform .08s, background .2s;
+  }
+  .navbtn:hover { transform: translateY(-2px); background: var(--purple); }
+  .navbtn:active { transform: translateY(1px); box-shadow: inset 0 2px 0 #00000055; }
+  .navbtn.active { background: var(--accent); color:#2a1d00; }
+
+  /* ============================ LAYOUT ============================= */
+  main { max-width: 980px; margin: 0 auto; padding: 22px 16px 120px; }
+  .screen { display: none; animation: fadeSlide .45s cubic-bezier(.2,.9,.2,1); }
+  .screen.active { display: block; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(20px) scale(.99); } to { opacity: 1; transform: none; } }
+
+  h2.title { font-family: var(--pixel); font-size: 16px; color: var(--accent-2); text-shadow: 2px 2px 0 #0007; margin: 8px 0 4px; }
+  p.sub { color: var(--ink-dim); margin: 0 0 18px; }
+
+  /* ============================ OVERWORLD MAP ============================= */
+  /* A top-down 8-bit overworld (Zelda-style): terrain painted on a <canvas>,
+     with clickable level markers overlaid in an HTML layer on top. */
+  .overworld {
+    position: relative; width: 100%; max-width: 960px; margin: 6px auto 8px;
+    aspect-ratio: 960 / 528;
+    border: 4px solid #000; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 10px 0 #00000055, inset 0 0 0 3px #ffffff11;
+    image-rendering: pixelated;
+    touch-action: manipulation;
+  }
+  #mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .markers { position: absolute; inset: 0; }               /* overlay for level pins */
+  .wnode {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; background: none; border: none; padding: 0;
+    z-index: 2;
+  }
+  .wnode[disabled] { cursor: not-allowed; }
+
+  /* the pin/gem the player taps */
+  .pin {
+    --sz: 56px;
+    width: var(--sz); height: var(--sz);
+    display: grid; place-items: center;
+    font-size: 26px; border-radius: 14px; border: 3px solid #000;
+    box-shadow: 0 6px 0 #00000066, inset 0 3px 0 #ffffff2a;
+    position: relative; transition: transform .12s;
+    background: #4a4468;
+  }
+  .wnode:not([disabled]):hover .pin { transform: translateY(-5px) rotate(-3deg); }
+  .wnode:not([disabled]):active .pin { transform: translateY(2px); }
+  .pin .lvlno {
+    position: absolute; top: -12px; left: -12px; background: var(--purple); color: #fff;
+    font-family: var(--pixel); font-size: 9px; padding: 4px 5px; border-radius: 6px; border: 2px solid #000;
+  }
+  .pin.locked  { background: #3a3550; filter: grayscale(.6) brightness(.75); }
+  .pin.available {
+    background: linear-gradient(180deg, var(--accent), #e0a52f);
+    animation: pinGlow 1.6s ease-in-out infinite;
+  }
+  .pin.done { background: linear-gradient(180deg, var(--accent-2), #2fa876); }
+  .pin.done::after {
+    content: "✓"; position: absolute; bottom: -8px; right: -8px;
+    background: var(--accent); color: #2a1d00; font-family: var(--pixel); font-size: 10px;
+    width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 3px solid #000;
+  }
+  @keyframes pinGlow {
+    0%,100% { box-shadow: 0 6px 0 #00000066, 0 0 0 0 #ffcb4700; transform: translateY(0); }
+    50%     { box-shadow: 0 6px 0 #00000066, 0 0 22px 6px #ffcb4788; transform: translateY(-4px); }
+  }
+  /* little name plate under each pin */
+  .wnode .plate {
+    font-family: var(--pixel); font-size: 8px; color: var(--ink);
+    background: #14121fcc; border: 2px solid #000; border-radius: 6px;
+    padding: 4px 6px; white-space: nowrap; box-shadow: 0 3px 0 #00000055;
+    max-width: 130px; text-overflow: ellipsis; overflow: hidden;
+  }
+  .wnode[disabled] .plate { color: var(--ink-dim); }
+
+  /* the duck adventurer standing on the current level */
+  #mapHero {
+    position: absolute; transform: translate(-50%, -110%);
+    font-size: 34px; z-index: 3; pointer-events: none;
+    filter: drop-shadow(0 4px 3px #0009);
+    animation: bob 1.6s ease-in-out infinite;
+    transition: left .6s cubic-bezier(.3,.9,.3,1), top .6s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .maplegend {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    font-family: var(--pixel); font-size: 8px; color: var(--ink-dim); margin: 4px 0 2px;
+  }
+  .maplegend span { display: inline-flex; align-items: center; gap: 5px; }
+  .maplegend i { width: 12px; height: 12px; border: 2px solid #000; border-radius: 3px; display: inline-block; }
+
+  @media (max-width: 620px) {
+    .pin { --sz: 44px; font-size: 20px; }
+    .wnode .plate { font-size: 7px; max-width: 92px; }
+    #mapHero { font-size: 26px; }
+  }
+
+  /* ---- language selector chips ---- */
+  .langbar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin: 4px 0 10px; }
+  .langchip {
+    font-family: var(--pixel); font-size: 9px; cursor:pointer;
+    background: var(--panel); color: var(--ink); border: 2px solid #000; border-radius: 9px;
+    padding: 9px 11px; display:flex; align-items:center; gap:6px;
+    box-shadow: inset 0 -3px 0 #00000055; transition: transform .1s, background .2s;
+  }
+  .langchip:hover { transform: translateY(-2px); }
+  .langchip.active { background: var(--accent); color:#2a1d00; }
+  .langchip.locked { opacity:.6; filter: grayscale(.4); }
+  .langchip small { font-size:7px; color: var(--ink-dim); }
+  .langchip.active small { color:#2a1d0099; }
+
+  /* ============================ TERMINAL / PLAYGROUND ============================= */
+  .term {
+    background:#07060d; border:3px solid #000; border-radius:12px; box-shadow:0 8px 0 #00000055;
+    overflow:hidden;
+  }
+  .termbar {
+    display:flex; align-items:center; gap:8px; padding:8px 12px;
+    background:#141020; border-bottom:2px solid #000;
+  }
+  .termbar .dot { width:12px; height:12px; border-radius:50%; border:2px solid #0006; }
+  .termbar .r{background:#ff6b6b}.termbar .y{background:#ffcb47}.termbar .g{background:#6ce5b1}
+  .termbar .tname { font-family:var(--pixel); font-size:9px; color:var(--ink-dim); margin-left:6px; }
+  .termbar .spacer { flex:1; }
+  .termlang {
+    font-family:var(--pixel); font-size:8px; background:var(--panel-2); color:var(--ink);
+    border:2px solid #000; border-radius:6px; padding:5px 7px; cursor:pointer;
+  }
+  .termout {
+    padding:12px 14px; min-height:200px; max-height:340px; overflow-y:auto;
+    font-family:var(--read); font-size:18px; line-height:1.35; white-space:pre-wrap; word-break:break-word;
+    color:#d7ffe9;
+  }
+  .termout .cmd { color:#8fd0ff; } .termout .cmd::before{ content:"❯ "; color:var(--accent); }
+  .termout .res { color:#eafff4; } .termout .rerr { color:var(--red); }
+  .termout .sys { color:var(--ink-dim); }
+  .terminput { display:flex; gap:8px; padding:10px 12px; border-top:2px solid #000; background:#0b0913; }
+  .terminput textarea {
+    flex:1; background:#07060d; color:#eafff4; border:2px solid #000; border-radius:8px; padding:10px;
+    font-family:var(--read); font-size:18px; resize:vertical; min-height:52px; outline:none; caret-color:var(--accent);
+  }
+  .terminput textarea:focus { border-color:var(--accent-2); }
+
+  /* ============================ REWARDS ============================= */
+  .reward {
+    display:flex; align-items:center; gap:14px; text-align:left;
+    background: var(--panel); border:3px solid #000; border-radius:14px; padding:14px 16px;
+    box-shadow:0 6px 0 #00000055;
+  }
+  .reward .rico { font-size:38px; flex:none; filter:drop-shadow(0 3px 0 #0007); }
+  .reward .rname { font-family:var(--pixel); font-size:10px; color:var(--accent); }
+  .reward .rdesc { color:var(--ink-dim); font-size:17px; margin-top:5px; }
+  .reward .rstate { margin-left:auto; font-family:var(--pixel); font-size:8px; padding:6px 8px; border-radius:6px; border:2px solid #000; white-space:nowrap; }
+  .reward.on  .rstate { background:var(--accent-2); color:#0a2a1c; }
+  .reward.off { filter:grayscale(.7) brightness(.7); }
+  .reward.off .rstate { background:#3a3550; color:var(--ink-dim); }
+  .reward .rtoggle {
+    margin-left:10px; font-family:var(--pixel); font-size:8px; cursor:pointer;
+    background:var(--purple); color:#fff; border:2px solid #000; border-radius:6px; padding:6px 8px;
+  }
+  .rewardlist { display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+
+  /* ============================ LESSON ============================= */
+  .lessoncard {
+    background: var(--panel); border: 3px solid #000; border-radius: 14px;
+    padding: 18px; box-shadow: 0 8px 0 #00000055; margin-bottom: 18px;
+  }
+  .explain { font-size: 19px; line-height: 1.35; color: var(--ink); }
+  .explain code { background:#0d0b16; padding: 1px 6px; border-radius:5px; color: var(--accent); }
+  pre.example {
+    background: #0d0b16; border: 2px solid #000; border-left: 5px solid var(--accent-2);
+    border-radius: 8px; padding: 12px 14px; overflow-x: auto;
+    font-family: var(--read); font-size: 18px; color: #d7ffe9; line-height:1.3;
+  }
+  .task {
+    background: var(--panel-2); border: 2px dashed var(--accent); border-radius: 10px;
+    padding: 12px 14px; margin: 14px 0; font-size: 18px;
+  }
+  .task b { color: var(--accent); font-family: var(--pixel); font-size: 10px; }
+
+  .editorlabel { font-family: var(--pixel); font-size: 9px; color: var(--ink-dim); margin: 6px 2px; display:flex; justify-content:space-between; align-items:center;}
+  textarea.editor {
+    width: 100%; min-height: 170px; resize: vertical;
+    background: #0b0913; color: #eafff4; border: 2px solid #000; border-radius: 10px;
+    padding: 14px; font-family: var(--read); font-size: 19px; line-height: 1.35;
+    outline: none; caret-color: var(--accent);
+    tab-size: 4;
+  }
+  textarea.editor:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px #6ce5b133; }
+
+  .btnrow { display:flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .btn {
+    font-family: var(--pixel); font-size: 10px; cursor: pointer;
+    border: 3px solid #000; border-radius: 10px; padding: 12px 16px;
+    box-shadow: 0 5px 0 #00000066; transition: transform .08s, filter .2s;
+    color: #1c1400;
+  }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #00000066; }
+  .btn.run   { background: var(--accent-2); }
+  .btn.check { background: var(--accent); }
+  .btn.ghost { background: var(--panel-2); color: var(--ink); }
+  .btn.hint  { background: var(--pink); color:#3a0022; }
+  .btn:disabled { opacity:.5; cursor:progress; transform:none; }
+
+  .console {
+    margin-top: 14px; background:#08060f; border:2px solid #000; border-radius: 10px;
+    padding: 12px 14px; min-height: 54px; font-family: var(--read); font-size: 18px;
+    white-space: pre-wrap; word-break: break-word; color:#cfe9ff;
+    border-top: 4px solid var(--blue);
+  }
+  .console .ok  { color: var(--accent-2); }
+  .console .err { color: var(--red); }
+  .console .muted { color: var(--ink-dim); }
+
+  /* ============================ MASCOT ============================= */
+  .mascot {
+    position: fixed; right: 18px; bottom: 18px; z-index: 45;
+    width: 108px; text-align:center; pointer-events:none; user-select:none;
+  }
+  .mascot .duck {
+    font-size: 58px; display:inline-block; animation: bob 1.8s ease-in-out infinite;
+    filter: drop-shadow(0 6px 4px #0007);
+  }
+  .mascot.cheer .duck { animation: cheer .5s ease infinite; }
+  .mascot.sad .duck   { animation: shake .5s ease; }
+  .bubble {
+    background: var(--panel); border: 3px solid #000; border-radius: 12px;
+    padding: 8px 10px; font-size: 16px; color: var(--ink); margin-bottom: 6px;
+    box-shadow: 0 5px 0 #00000055; position: relative; line-height:1.15;
+    opacity: 0; transform: translateY(6px); transition: .25s;
+  }
+  .bubble.show { opacity: 1; transform: none; }
+  .bubble::after {
+    content:""; position:absolute; bottom:-9px; right: 30px;
+    border: 7px solid transparent; border-top-color: #000;
+  }
+  @keyframes bob   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes cheer { 0%,100%{ transform: translateY(0) rotate(-8deg);} 50%{ transform: translateY(-16px) rotate(8deg);} }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px) rotate(-6deg);} 75%{transform:translateX(8px) rotate(6deg);} }
+  @keyframes flicker { from { transform: scale(1) translateY(0);} to {transform: scale(1.15) translateY(-2px);} }
+
+  /* ============================ PROFILE / BADGES ============================= */
+  .profilecard {
+    background: linear-gradient(135deg, var(--panel-2), var(--panel));
+    border: 3px solid #000; border-radius: 16px; padding: 20px;
+    box-shadow: 0 10px 0 #00000055; display:flex; gap: 20px; align-items:center; flex-wrap: wrap;
+  }
+  .avatar {
+    width: 96px; height: 96px; border-radius: 16px; background: #0d0b16;
+    display: grid; place-items:center; font-size: 52px; border: 3px solid #000;
+    box-shadow: inset 0 0 0 3px #ffffff11; flex:none;
+  }
+  .avatar .duck { animation: bob 2s ease-in-out infinite; }
+  .pinfo { flex: 1; min-width: 200px; }
+  .pinfo .lvl { font-family: var(--pixel); font-size: 16px; color: var(--accent); }
+  .pinfo .meta { color: var(--ink-dim); margin-top: 8px; font-size:18px; }
+  .lvlbar { margin-top: 12px; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px; margin-top: 18px;
+  }
+  .badge {
+    background: var(--panel); border: 3px solid #000; border-radius: 14px;
+    padding: 16px 10px; text-align:center; box-shadow: 0 6px 0 #00000055;
+    transition: transform .15s; position: relative;
+  }
+  .badge:hover { transform: translateY(-4px) rotate(-1deg); }
+  .badge .ico { font-size: 40px; display:block; filter: drop-shadow(0 3px 0 #0007); }
+  .badge .bname { font-family: var(--pixel); font-size: 8px; margin-top: 10px; color: var(--accent); line-height:1.4; }
+  .badge .bdesc { font-size: 15px; color: var(--ink-dim); margin-top:6px; line-height:1.05; }
+  .badge.locked { filter: grayscale(1) brightness(.5); }
+  .badge.locked .ico::after { content:" 🔒"; }
+  .badge.unlocked { animation: popIn .4s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes popIn { from { transform: scale(.4); opacity:0;} to {transform: scale(1); opacity:1;} }
+
+  /* ============================ MODAL ============================= */
+  .overlay {
+    position: fixed; inset: 0; background: #0009; z-index: 60;
+    display:none; align-items:center; justify-content:center; padding: 20px;
+    backdrop-filter: blur(3px);
+  }
+  .overlay.show { display:flex; animation: fadeSlide .3s; }
+  .modal {
+    background: linear-gradient(160deg, var(--panel-2), var(--panel));
+    border: 4px solid #000; border-radius: 18px; padding: 26px; max-width: 380px; width:100%;
+    text-align:center; box-shadow: 0 14px 0 #00000066;
+    animation: bounceIn .5s cubic-bezier(.2,1.5,.4,1);
+    position: relative;
+  }
+  @keyframes bounceIn { 0%{transform: scale(.3) rotate(-6deg); opacity:0;} 60%{transform: scale(1.05);} 100%{transform: scale(1) rotate(0); opacity:1;} }
+  .modal .big { font-size: 74px; display:block; animation: cheer .7s ease infinite; }
+  .modal h3 { font-family: var(--pixel); font-size: 14px; color: var(--accent); margin: 12px 0 6px; }
+  .modal p { color: var(--ink); font-size: 19px; margin: 4px 0 18px; }
+  .modal .btn { background: var(--accent-2); }
+
+  /* Level-up flash overlay */
+  #flash {
+    position: fixed; inset:0; z-index: 55; pointer-events:none; opacity:0;
+    background: radial-gradient(circle, #ffcb4788, transparent 60%);
+  }
+  #flash.go { animation: flashAnim .8s ease; }
+  @keyframes flashAnim { 0%{opacity:0;} 20%{opacity:1;} 100%{opacity:0;} }
+
+  /* Confetti */
+  #confetti { position: fixed; inset:0; pointer-events:none; z-index: 58; }
+
+  /* toast */
+  #toast {
+    position: fixed; left: 50%; top: 78px; transform: translateX(-50%) translateY(-20px);
+    background: var(--panel-2); border:3px solid #000; border-radius: 10px; padding: 10px 16px;
+    font-family: var(--pixel); font-size: 10px; color: var(--accent); z-index: 65;
+    opacity: 0; transition: .3s; box-shadow: 0 6px 0 #00000055; pointer-events:none; text-align:center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer { text-align:center; color: var(--ink-dim); font-size: 16px; padding: 30px 10px; }
+  a.link { color: var(--blue); cursor: pointer; }
+
+  /* small helpers */
+  .row { display:flex; gap: 12px; flex-wrap: wrap; align-items:center; }
+  .spacer { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ================================ HEADER ================================ -->
+<header>
+  <div class="logo" onclick="go('map')"><span class="duck">🦆</span><span>CodeQuest</span></div>
+
+  <div class="topstats">
+    <div class="chip" id="streakChip" title="Daily streak">
+      <span class="flame">🔥</span><span class="lbl">Streak</span><span class="val" id="streakVal">0</span>
+    </div>
+    <div class="chip" title="Total XP">
+      <span>⭐</span><span class="lbl">XP</span><span class="val" id="xpVal">0</span>
+    </div>
+    <div class="xpwrap">
+      <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+      <div class="xptext"><span id="lvlLabel">LV 1</span> · <span id="xpProgText">0/100</span></div>
+    </div>
+    <nav>
+      <button class="navbtn active" id="nav-map"      onclick="go('map')">MAP</button>
+      <button class="navbtn"        id="nav-terminal" onclick="go('terminal')" style="display:none">💻 TERMINAL</button>
+      <button class="navbtn"        id="nav-rewards"  onclick="go('rewards')">REWARDS</button>
+      <button class="navbtn"        id="nav-badges"   onclick="go('badges')">BADGES</button>
+      <button class="navbtn"        id="nav-profile"  onclick="go('profile')">PROFILE</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ============================= MAP SCREEN ============================= -->
+  <section class="screen active" id="screen-map">
+    <h2 class="title">🗺️ Duckling Kingdom</h2>
+    <p class="sub">Pick a language, then follow the trail. Tap a glowing signpost to enter a level!</p>
+    <div class="langbar" id="langBar"><!-- language chips injected --></div>
+    <div class="maplegend">
+      <span><i style="background:linear-gradient(180deg,var(--accent),#e0a52f)"></i>Available</span>
+      <span><i style="background:#3a3550;filter:grayscale(.6)"></i>Locked</span>
+      <span><i style="background:linear-gradient(180deg,var(--accent-2),#2fa876)"></i>Cleared</span>
+    </div>
+    <div class="overworld">
+      <canvas id="mapCanvas" width="960" height="528"></canvas>
+      <div class="markers" id="mapMarkers"><!-- level pins injected --></div>
+      <div id="mapHero">🦆</div>
+    </div>
+  </section>
+
+  <!-- ============================= LESSON SCREEN ============================= -->
+  <section class="screen" id="screen-lesson">
+    <button class="navbtn" onclick="go('map')">← BACK TO MAP</button>
+    <h2 class="title" id="lessonTitle" style="margin-top:14px">Lesson</h2>
+    <p class="sub" id="lessonSub"></p>
+
+    <div class="lessoncard">
+      <div class="explain" id="lessonExplain"></div>
+      <div class="editorlabel" style="margin-top:16px">EXAMPLE</div>
+      <pre class="example" id="lessonExample"></pre>
+      <div class="task"><b>🎯 CHALLENGE</b><br><span id="lessonTask"></span></div>
+
+      <div class="editorlabel">
+        <span>YOUR CODE</span>
+        <span id="engineTag" class="muted" style="font-size:8px;color:var(--ink-dim)"></span>
+      </div>
+      <textarea class="editor" id="editor" spellcheck="false"></textarea>
+
+      <div class="btnrow">
+        <button class="btn run"   id="runBtn"   onclick="runCode()">▶ RUN</button>
+        <button class="btn check" id="checkBtn" onclick="checkCode()">✓ SUBMIT</button>
+        <button class="btn hint"  onclick="showHint()">💡 HINT</button>
+        <button class="btn ghost" onclick="resetEditor()">↺ RESET</button>
+      </div>
+      <div class="console" id="console"><span class="muted">Output will appear here… press ▶ RUN</span></div>
+    </div>
+  </section>
+
+  <!-- ============================= TERMINAL SCREEN ============================= -->
+  <section class="screen" id="screen-terminal">
+    <button class="navbtn" onclick="go('map')">← BACK TO MAP</button>
+    <h2 class="title" style="margin-top:14px">💻 Playground Terminal</h2>
+    <p class="sub">A real REPL for 17 languages. Python &amp; JavaScript run offline; C, C++, Java, Go, Rust, Ruby and more run online.</p>
+    <div class="term">
+      <div class="termbar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="tname">quackers@codequest ~ %</span>
+        <span class="spacer"></span>
+        <select class="termlang" id="termLang" onchange="termSwitch()">
+          <option value="python">🐍 Python</option>
+          <option value="javascript">🟨 JavaScript</option>
+        </select>
+      </div>
+      <div class="termout" id="termOut"></div>
+      <div class="terminput">
+        <textarea id="termIn" spellcheck="false" placeholder="Type code…  (Ctrl/⌘+Enter to run, ↑ for history)"></textarea>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn run" onclick="termRun()" style="font-size:9px">▶ RUN</button>
+          <button class="btn ghost" onclick="termClear()" style="font-size:9px">CLEAR</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= REWARDS SCREEN ============================= -->
+  <section class="screen" id="screen-rewards">
+    <h2 class="title">🎁 Rewards &amp; Unlocks</h2>
+    <p class="sub">Level up to unlock new languages, tools and cosmetics. <span id="rewardCount"></span></p>
+    <div class="rewardlist" id="rewardList"></div>
+  </section>
+
+  <!-- ============================= BADGES SCREEN ============================= -->
+  <section class="screen" id="screen-badges">
+    <h2 class="title">🏅 Badge Gallery</h2>
+    <p class="sub">Collect them all! <span id="badgeCount"></span></p>
+    <div class="grid" id="badgeGrid"></div>
+  </section>
+
+  <!-- ============================= PROFILE SCREEN ============================= -->
+  <section class="screen" id="screen-profile">
+    <h2 class="title">👤 Your Profile</h2>
+    <p class="sub">Look how far you've come, coder!</p>
+    <div class="profilecard">
+      <div class="avatar"><span class="duck">🦆</span></div>
+      <div class="pinfo">
+        <div class="lvl" id="profLvl">Level 1 — Hatchling</div>
+        <div class="meta" id="profMeta">0 XP · 0 badges · 0 lessons done</div>
+        <div class="lvlbar">
+          <div class="xpbar"><div class="xpfill" id="profFill"></div></div>
+          <div class="xptext" style="text-align:left" id="profXpText">0/100 XP to next level</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" id="profBadges" style="margin-top:22px"></div>
+
+    <div class="row" style="margin-top:26px">
+      <button class="btn ghost" onclick="resetProgress()">🗑 RESET ALL PROGRESS</button>
+      <button class="btn ghost" id="muteBtn" onclick="toggleMute()">🔊 SOUND: ON</button>
+    </div>
+  </section>
+
+  <footer>
+    Made with 🦆 &amp; pixels · CodeQuest · Your progress is saved locally in this browser.
+  </footer>
+</main>
+
+<!-- ================================ MASCOT ================================ -->
+<div class="mascot" id="mascot">
+  <div class="bubble" id="mascotBubble"></div>
+  <span class="duck">🦆</span>
+</div>
+
+<!-- ================================ FX LAYERS ================================ -->
+<div id="flash"></div>
+<canvas id="confetti"></canvas>
+<div id="toast"></div>
+
+<!-- Badge / level modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <span class="big" id="modalIcon">🏅</span>
+    <h3 id="modalTitle">Badge Unlocked!</h3>
+    <p id="modalText">Nice work!</p>
+    <button class="btn" onclick="closeModal()">AWESOME! →</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   DATA — lessons & badges
+   ============================================================================ */
+
+// Each lesson has an interactive challenge. `check(output, code)` returns
+// true when the user's solution is correct. We check normalized stdout and,
+// where helpful, the code text.
+const PY_LESSONS = [
+  {
+    id: 'l1',
+    icon: '🐣',
+    title: 'Hello, World!',
+    sub: 'Your very first line of Python.',
+    xp: 50,
+    explain:
+      `Every coder's journey starts here. In Python, <code>print()</code> shows text on the screen. ` +
+      `Whatever you put inside the quotes gets displayed. Text wrapped in quotes is called a <b>string</b>.`,
+    example: `print("Hello, World!")\nprint("Python is fun!")`,
+    task: `Use <code>print()</code> to make the program output exactly:  <code>Hello, CodeQuest!</code>`,
+    starter: `# Type your code below 👇\n`,
+    hint: `Type:  print("Hello, CodeQuest!")  — mind the capital letters and the exclamation mark!`,
+    check: (out) => norm(out) === 'hello, codequest!'
+  },
+  {
+    id: 'l2',
+    icon: '🔢',
+    title: 'Variables & Math',
+    sub: 'Store values and do arithmetic.',
+    xp: 75,
+    explain:
+      `A <b>variable</b> is a labelled box that stores a value. Example: <code>score = 10</code>. ` +
+      `You can do math with <code>+ - * /</code>. Print a variable to see what's inside it.`,
+    example: `apples = 3\noranges = 5\ntotal = apples + oranges\nprint(total)   # 8`,
+    task: `Create two variables <code>a = 8</code> and <code>b = 6</code>, then print their <b>product</b> (multiply them). The output should be <code>48</code>.`,
+    starter: `a = 8\nb = 6\n# print a times b\n`,
+    hint: `Multiplication uses the * symbol:  print(a * b)`,
+    check: (out) => norm(out) === '48'
+  },
+  {
+    id: 'l3',
+    icon: '🔁',
+    title: 'Loops',
+    sub: 'Repeat actions without repeating yourself.',
+    xp: 100,
+    explain:
+      `A <b>for loop</b> repeats code. <code>range(1, 6)</code> gives the numbers 1,2,3,4,5. ` +
+      `The indented line runs once for each number.`,
+    example: `for i in range(1, 4):\n    print(i)\n# prints 1, then 2, then 3`,
+    task: `Use a loop to print the numbers <code>1</code> to <code>5</code>, each on its own line.`,
+    starter: `for i in range(1, 6):\n    # print i here\n`,
+    hint: `Inside the loop, indented by 4 spaces:  print(i)`,
+    check: (out) => norm(out).split(/\s+/).join(',') === '1,2,3,4,5'
+  },
+  {
+    id: 'l4',
+    icon: '🧩',
+    title: 'Conditionals',
+    sub: 'Make decisions with if / else.',
+    xp: 125,
+    explain:
+      `<b>if</b> runs code only when a condition is true, otherwise <b>else</b> runs. ` +
+      `Comparisons: <code>==</code> equal, <code>&gt;</code> greater, <code>&lt;</code> less.`,
+    example: `age = 20\nif age >= 18:\n    print("adult")\nelse:\n    print("minor")`,
+    task: `A variable <code>n = 7</code> is given. Print <code>"odd"</code> if it's odd, else <code>"even"</code>. (Hint: 7 is odd → output <code>odd</code>.)`,
+    starter: `n = 7\nif n % 2 == 0:\n    print("even")\nelse:\n    # what goes here?\n`,
+    hint: `The else branch should:  print("odd")   — since 7 is odd.`,
+    check: (out) => norm(out) === 'odd'
+  },
+  {
+    id: 'l5',
+    icon: '🚀',
+    title: 'Functions',
+    sub: 'Package code you can reuse.',
+    xp: 150,
+    explain:
+      `A <b>function</b> is a named block of code. Define it with <code>def</code>, and <code>return</code> ` +
+      `a result. Then you can <b>call</b> it as many times as you like.`,
+    example: `def square(x):\n    return x * x\n\nprint(square(4))   # 16`,
+    task: `Write a function <code>double(x)</code> that returns <code>x * 2</code>, then print <code>double(21)</code>. Output should be <code>42</code>.`,
+    starter: `def double(x):\n    # return x times 2\n    pass\n\nprint(double(21))\n`,
+    hint: `Body:  return x * 2   (remove the 'pass' line). Then print(double(21)).`,
+    check: (out) => norm(out) === '42'
+  }
+];
+
+// ---- JavaScript track (runs for real, natively, in the browser) ----------
+const JS_LESSONS = [
+  {
+    id: 'j1',
+    icon: '📜',
+    title: 'console.log',
+    sub: 'JavaScript speaks with console.log.',
+    xp: 60,
+    explain:
+      `JavaScript runs the web! Instead of <code>print</code>, JS uses ` +
+      `<code>console.log(...)</code> to show output. Text goes in quotes.`,
+    example: `console.log("Hello, JS!");\nconsole.log(2 + 2);`,
+    task: `Use <code>console.log</code> to print exactly:  <code>Hello, CodeQuest!</code>`,
+    starter: `// Type your code below 👇\n`,
+    hint: `Type:  console.log("Hello, CodeQuest!");`,
+    check: (out) => norm(out) === 'hello, codequest!'
+  },
+  {
+    id: 'j2',
+    icon: '📦',
+    title: 'let & const',
+    sub: 'Store values in variables.',
+    xp: 85,
+    explain:
+      `Declare variables with <code>let</code> (can change) or <code>const</code> ` +
+      `(fixed). Do math with <code>+ - * /</code>, then log the result.`,
+    example: `let a = 7;\nconst b = 3;\nconsole.log(a * b);   // 21`,
+    task: `Make <code>let a = 9</code> and <code>let b = 9</code>, then log their <b>product</b>. Output should be <code>81</code>.`,
+    starter: `let a = 9;\nlet b = 9;\n// log a times b\n`,
+    hint: `console.log(a * b);`,
+    check: (out) => norm(out) === '81'
+  },
+  {
+    id: 'j3',
+    icon: '🔁',
+    title: 'for loops',
+    sub: 'Repeat with a JS for loop.',
+    xp: 110,
+    explain:
+      `A JS for loop: <code>for (let i = 1; i &lt;= 3; i++)</code> counts 1,2,3. ` +
+      `The body in <code>{ }</code> runs each time.`,
+    example: `for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}`,
+    task: `Log the numbers <code>1</code> to <code>5</code>, each on its own line.`,
+    starter: `for (let i = 1; i <= 5; i++) {\n  // log i\n}\n`,
+    hint: `Inside the braces:  console.log(i);`,
+    check: (out) => norm(out).split(/\s+/).join(',') === '1,2,3,4,5'
+  },
+  {
+    id: 'j4',
+    icon: '⚡',
+    title: 'functions',
+    sub: 'Reusable blocks with functions.',
+    xp: 140,
+    explain:
+      `Define a function with <code>function name(x) { return ... }</code>, ` +
+      `then call it. Arrow functions <code>const f = x => x*2</code> also work.`,
+    example: `function square(x) {\n  return x * x;\n}\nconsole.log(square(5));   // 25`,
+    task: `Write <code>triple(x)</code> that returns <code>x * 3</code>, then log <code>triple(14)</code>. Output should be <code>42</code>.`,
+    starter: `function triple(x) {\n  // return x times 3\n}\n\nconsole.log(triple(14));\n`,
+    hint: `Body:  return x * 3;  then  console.log(triple(14));`,
+    check: (out) => norm(out) === '42'
+  }
+];
+
+// ---- Language tracks ------------------------------------------------------
+const TRACKS = {
+  python:     { key:'python',     name:'Python',     icon:'🐍', unlockLevel:1, lessons:PY_LESSONS },
+  javascript: { key:'javascript', name:'JavaScript', icon:'🟨', unlockLevel:2, lessons:JS_LESSONS }
+};
+// tag each lesson with its language for the code runner
+Object.values(TRACKS).forEach(t => t.lessons.forEach(l => l.lang = t.key));
+
+// Languages the Playground Terminal can run.
+//  • Python & JavaScript run locally (offline, instant).
+//  • Everything else runs for REAL via the public Piston API (emkc.org),
+//    which needs an internet connection.
+const PLAY_LANGS = [
+  { key:'python',     name:'Python',     icon:'🐍', local:true, starter:'print("Hello from Python 🐍")' },
+  { key:'javascript', name:'JavaScript', icon:'🟨', local:true, starter:'console.log("Hello from JavaScript 🟨")' },
+  { key:'cpp',        name:'C++',        icon:'➕', match:['c++','cpp'],           starter:'#include <iostream>\nint main(){ std::cout << "Hello from C++\\n"; }' },
+  { key:'c',          name:'C',          icon:'🔧', match:['c'],                   starter:'#include <stdio.h>\nint main(){ printf("Hello from C\\n"); return 0; }' },
+  { key:'java',       name:'Java',       icon:'☕', match:['java'],                starter:'public class Main{\n  public static void main(String[] a){\n    System.out.println("Hello from Java");\n  }\n}' },
+  { key:'go',         name:'Go',         icon:'🐹', match:['go','golang'],         starter:'package main\nimport "fmt"\nfunc main(){ fmt.Println("Hello from Go") }' },
+  { key:'rust',       name:'Rust',       icon:'🦀', match:['rust'],                starter:'fn main(){ println!("Hello from Rust"); }' },
+  { key:'ruby',       name:'Ruby',       icon:'💎', match:['ruby'],                starter:'puts "Hello from Ruby"' },
+  { key:'php',        name:'PHP',        icon:'🐘', match:['php'],                 starter:'<?php\necho "Hello from PHP\\n";' },
+  { key:'csharp',     name:'C#',         icon:'♯',  match:['csharp','cs','c#','csharp.net'], starter:'using System;\nclass P{ static void Main(){ Console.WriteLine("Hello from C#"); } }' },
+  { key:'typescript', name:'TypeScript', icon:'🧩', match:['typescript','ts'],     starter:'const msg: string = "Hello from TypeScript";\nconsole.log(msg);' },
+  { key:'kotlin',     name:'Kotlin',     icon:'🟣', match:['kotlin'],              starter:'fun main(){ println("Hello from Kotlin") }' },
+  { key:'swift',      name:'Swift',      icon:'🕊️', match:['swift'],               starter:'print("Hello from Swift")' },
+  { key:'lua',        name:'Lua',        icon:'🌙', match:['lua'],                 starter:'print("Hello from Lua")' },
+  { key:'bash',       name:'Bash',       icon:'💲', match:['bash','sh'],           starter:'echo "Hello from Bash"' },
+  { key:'r',          name:'R',          icon:'📊', match:['r','rscript'],         starter:'cat("Hello from R\\n")' },
+  { key:'perl',       name:'Perl',       icon:'🐪', match:['perl'],                starter:'print "Hello from Perl\\n";' }
+];
+const playByKey = (k) => PLAY_LANGS.find(l => l.key === k);
+const isLocalLang = (k) => { const l = playByKey(k); return l && l.local; };
+
+let currentTrack = 'python';
+const trackLessons = () => TRACKS[currentTrack].lessons;
+const allLessons   = () => Object.values(TRACKS).flatMap(t => t.lessons);
+const trackDone    = (key) => TRACKS[key].lessons.filter(l => state.completed.includes(l.id)).length;
+
+const BADGES = [
+  { id:'first_steps', icon:'👣', name:'First Steps',   desc:'Complete your first lesson.' },
+  { id:'bug_squash',  icon:'🐛', name:'Bug Squasher',  desc:'Fix an error and pass a challenge.' },
+  { id:'loopmaster',  icon:'🔁', name:'Loop Master',   desc:'Conquer the Loops lesson.' },
+  { id:'halfway',     icon:'⛰️', name:'Trailblazer',   desc:'Finish 3 lessons.' },
+  { id:'graduate',    icon:'🎓', name:'Graduate',      desc:'Complete every lesson.' },
+  { id:'level5',      icon:'⭐', name:'Rising Star',    desc:'Reach Level 5.' },
+  { id:'streak3',     icon:'🔥', name:'On Fire',       desc:'Keep a 3-day streak.' },
+  { id:'streak7',     icon:'🏆', name:'7-Day Streak',  desc:'Code 7 days in a row.' },
+  { id:'nightowl',    icon:'🦉', name:'Night Owl',     desc:'Code between midnight and 5am.' },
+  { id:'earlybird',   icon:'🐓', name:'Early Bird',    desc:'Code between 5am and 8am.' },
+];
+
+// Playful mascot phrases
+const CHEERS = ['Quacktastic! 🦆','You nailed it!','Boom! XP get!','So proud of you!','That was clean code!','Legendary! ✨'];
+const FAILS  = ['Almost! Try again 🦆','Hmm, not quite — check the output!','Bugs happen! You got this.','Peek at the hint? 💡','Close! Read the challenge again.'];
+
+// ---- Unlockables: features/cosmetics you earn by leveling up --------------
+const UNLOCKS = [
+  { id:'track_python', level:1, icon:'🐍', name:'Python Track',        desc:'Where every coder begins.' },
+  { id:'track_js',     level:2, icon:'🟨', name:'JavaScript Track',    desc:'A whole new language to master.' },
+  { id:'terminal',     level:3, icon:'💻', name:'Playground Terminal', desc:'A real REPL — run any code you like.' },
+  { id:'theme_synth',  level:4, icon:'🌆', name:'Synthwave Theme',     desc:'Neon palette. Toggle it in Rewards.' },
+  { id:'hat',          level:5, icon:'🎩', name:'Mascot Top Hat',      desc:'Dress up Quackers in style.' },
+  { id:'theme_forest', level:6, icon:'🌲', name:'Forest Theme',        desc:'A calm green palette.' },
+  { id:'more_langs',   level:7, icon:'🧪', name:'Polyglot Badge',      desc:'You can already run 17 languages in the terminal!' }
+];
+const unlockById = (id) => UNLOCKS.find(u => u.id === id);
+const isUnlocked_ = (id) => { const u = unlockById(id); return u ? levelFromXP(state.xp).lvl >= u.level : false; };
+
+/* ============================================================================
+   STATE  (persisted in localStorage)
+   ============================================================================ */
+const SAVE_KEY = 'codequest_save_v1';
+const defaultState = () => ({
+  xp: 0,
+  completed: [],          // lesson ids
+  badges: [],             // badge ids
+  streak: 0,
+  lastDay: null,          // yyyy-mm-dd of last activity
+  hadError: false,        // for Bug Squasher: user hit an error at some point
+  muted: false,
+  seenUnlocks: ['track_python'], // unlocks already celebrated (avoid re-popping)
+  theme: 'night',         // active theme (unlockable cosmetics)
+  hat: false              // mascot top hat toggle
+});
+
+let state = load();
+let currentLesson = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultState();
+    return Object.assign(defaultState(), JSON.parse(raw));
+  } catch (e) { return defaultState(); }
+}
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+/* ---- XP / leveling math ---------------------------------------------------
+   Level thresholds grow gently: XP needed for level L is 100 * L.
+   Cumulative XP to *reach* level L = 100 * (L-1)*L/2.
+--------------------------------------------------------------------------- */
+function levelFromXP(xp) {
+  let lvl = 1, need = 100, acc = 0;
+  while (xp >= acc + need) { acc += need; lvl++; need = 100 * lvl; }
+  return { lvl, floor: acc, next: acc + need, need };
+}
+const LEVEL_NAMES = ['Hatchling','Fledgling','Explorer','Coder','Hacker','Wizard','Sage','Legend'];
+function levelName(l){ return LEVEL_NAMES[Math.min(l-1, LEVEL_NAMES.length-1)]; }
+
+/* ============================================================================
+   AUDIO — Web Audio API generated beeps (no files)
+   ============================================================================ */
+let audioCtx = null;
+function ac() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
+  return audioCtx;
+}
+function beep(freq, dur=0.12, type='square', when=0, vol=0.15) {
+  const ctx = ac(); if (!ctx || state.muted) return;
+  const t = ctx.currentTime + when;
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g); g.connect(ctx.destination);
+  osc.start(t); osc.stop(t + dur + 0.02);
+}
+function playSuccess(){ [523,659,784].forEach((f,i)=>beep(f,0.14,'square',i*0.09)); }
+function playFail(){ beep(200,0.18,'sawtooth',0,0.12); beep(150,0.22,'sawtooth',0.12,0.12); }
+function playClick(){ beep(440,0.05,'square',0,0.08); }
+function playLevelUp(){ [523,659,784,1046,784,1046].forEach((f,i)=>beep(f,0.13,'square',i*0.1,0.16)); }
+function playBadge(){ [784,988,1318].forEach((f,i)=>beep(f,0.16,'triangle',i*0.11,0.16)); }
+
+/* ============================================================================
+   NAVIGATION
+   ============================================================================ */
+function go(screen) {
+  playClick();
+  // Guard the terminal until it's unlocked
+  if (screen === 'terminal' && !isUnlocked_('terminal')) {
+    toast('💻 Terminal unlocks at Level ' + unlockById('terminal').level);
+    mascotSay('Reach Level ' + unlockById('terminal').level + ' to open the terminal!', 'idle');
+    return;
+  }
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  document.querySelectorAll('nav .navbtn').forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nav-' + screen);
+  if (nb) nb.classList.add('active');
+  if (screen === 'badges')   renderBadges();
+  if (screen === 'profile')  renderProfile();
+  if (screen === 'map')      renderMap();
+  if (screen === 'rewards')  renderRewards();
+  if (screen === 'terminal') initTerminal();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================================
+   LANGUAGE SELECTOR (map screen)
+   ============================================================================ */
+function renderLangBar() {
+  const bar = document.getElementById('langBar');
+  if (!bar) return;
+  bar.innerHTML = '';
+  Object.values(TRACKS).forEach(t => {
+    const unlocked = levelFromXP(state.xp).lvl >= t.unlockLevel;
+    const chip = document.createElement('button');
+    chip.className = 'langchip' + (t.key === currentTrack ? ' active' : '') + (unlocked ? '' : ' locked');
+    const done = trackDone(t.key), total = t.lessons.length;
+    chip.innerHTML = `${t.icon} ${t.name} ` +
+      `<small>${unlocked ? done + '/' + total : 'LV ' + t.unlockLevel + ' 🔒'}</small>`;
+    chip.onclick = () => {
+      if (!unlocked) { toast(t.name + ' unlocks at Level ' + t.unlockLevel); playFail(); return; }
+      currentTrack = t.key; playClick(); renderMap();
+    };
+    bar.appendChild(chip);
+  });
+  // every other language → runs for real in the Playground Terminal
+  const termOpen = isUnlocked_('terminal');
+  PLAY_LANGS.filter(l => !l.local).forEach(l => {
+    const chip = document.createElement('button');
+    chip.className = 'langchip' + (termOpen ? '' : ' locked');
+    chip.innerHTML = `${l.icon} ${l.name} <small>${termOpen ? 'TERM' : '🔒'}</small>`;
+    chip.onclick = () => openInTerminal(l.key);
+    bar.appendChild(chip);
+  });
+}
+
+// Jump into the terminal preset to a given language.
+function openInTerminal(key) {
+  if (!isUnlocked_('terminal')) {
+    toast('💻 Terminal unlocks at Level ' + unlockById('terminal').level);
+    mascotSay('Reach Level ' + unlockById('terminal').level + ' to run every language!', 'idle');
+    playFail(); return;
+  }
+  termLang = key;
+  go('terminal');
+  const sel = document.getElementById('termLang');
+  if (sel) sel.value = key;
+  termSwitch(true);
+}
+
+/* ============================================================================
+   MAP rendering
+   ============================================================================ */
+function isUnlocked(index) {
+  if (index === 0) return true;
+  return state.completed.includes(trackLessons()[index - 1].id); // previous done
+}
+
+/* ---- Overworld geometry ---------------------------------------------------
+   Logical canvas is 960x528. Each level sits at a fractional coordinate;
+   a dirt path is drawn between them, with a lake and trees filling the rest.
+--------------------------------------------------------------------------- */
+const MAP_W = 960, MAP_H = 528, TILE = 48;
+// Level positions are generated to fit however many lessons a track has:
+// evenly spread left→right, zig-zagging up/down along the lower two thirds.
+function genNodePos(n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const x = n === 1 ? 0.5 : 0.10 + (0.80 * i / (n - 1));
+    const y = (i % 2 === 0) ? 0.80 : 0.52;   // zig-zag
+    out.push({ x, y });
+  }
+  return out;
+}
+let NODE_POS = genNodePos(trackLessons().length);
+const LAKE = { x: 0.57, y: 0.17, rx: 0.19, ry: 0.14 };   // shimmering lake up top
+const px = (f) => f * MAP_W, py = (f) => f * MAP_H;
+
+// deterministic pseudo-random so terrain is stable between renders
+function rnd(seed) { const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function distToSeg(x, y, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, L2 = dx*dx + dy*dy || 1;
+  let t = ((x - x1) * dx + (y - y1) * dy) / L2; t = Math.max(0, Math.min(1, t));
+  const px_ = x1 + t*dx, py_ = y1 + t*dy;
+  return Math.hypot(x - px_, y - py_);
+}
+
+let terrainCanvas = null;     // cached static terrain (drawn once)
+let terrainKey = null;        // which track/length the cached terrain is for
+let mapAnimId = null, mapT = 0;
+const treeList = [];          // {x,y,s} scattered decorations
+
+// Build the static terrain layer once (grass + path + lake bed + trees).
+function buildTerrain() {
+  terrainCanvas = document.createElement('canvas');
+  terrainCanvas.width = MAP_W; terrainCanvas.height = MAP_H;
+  const g = terrainCanvas.getContext('2d');
+
+  // 1) grass — two-tone checker for that 8-bit look
+  for (let ty = 0; ty < MAP_H / TILE; ty++) {
+    for (let tx = 0; tx < MAP_W / TILE; tx++) {
+      g.fillStyle = ((tx + ty) % 2) ? '#2f6b46' : '#357a4f';
+      g.fillRect(tx*TILE, ty*TILE, TILE, TILE);
+      // sprinkle a few darker grass blades
+      if (rnd(tx*7 + ty*13) > 0.72) {
+        g.fillStyle = '#26583a';
+        const bx = tx*TILE + rnd(tx+ty)*TILE, by = ty*TILE + rnd(tx*2+ty)*TILE;
+        g.fillRect(bx, by, 4, 6); g.fillRect(bx+6, by+3, 4, 6);
+      }
+    }
+  }
+
+  // 2) dirt path connecting the level nodes
+  const pts = NODE_POS.map(n => ({ x: px(n.x), y: py(n.y) }));
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = '#8a6a3d'; g.lineWidth = 30;               // path border
+  strokePath(g, pts);
+  g.strokeStyle = '#c69a5b'; g.lineWidth = 20;               // path fill
+  strokePath(g, pts);
+  // dashed lighter centre for a trodden look
+  g.strokeStyle = '#d8b478'; g.lineWidth = 5; g.setLineDash([2, 16]);
+  strokePath(g, pts); g.setLineDash([]);
+
+  // 3) lake bed (sand rim + water base; shimmer is animated on top later)
+  const lx = px(LAKE.x), ly = py(LAKE.y), lrx = px(LAKE.rx), lry = py(LAKE.ry);
+  g.fillStyle = '#c9b16a';                                   // sandy shore
+  ellipse(g, lx, ly, lrx + 10, lry + 8); g.fill();
+  g.fillStyle = '#2f7fd0';                                   // water
+  ellipse(g, lx, ly, lrx, lry); g.fill();
+  g.fillStyle = '#3c93e6';
+  ellipse(g, lx, ly - lry*0.25, lrx*0.8, lry*0.55); g.fill();
+
+  // 4) trees — scattered, avoiding path, nodes and lake
+  treeList.length = 0;
+  for (let ty = 0; ty < MAP_H / TILE; ty++) {
+    for (let tx = 0; tx < MAP_W / TILE; tx++) {
+      const cx = tx*TILE + TILE/2, cy = ty*TILE + TILE/2;
+      if (rnd(tx*31 + ty*17) < 0.74) continue;               // sparse
+      // keep clear of the winding path
+      let nearPath = false;
+      for (let k = 0; k < pts.length - 1; k++)
+        if (distToSeg(cx, cy, pts[k].x, pts[k].y, pts[k+1].x, pts[k+1].y) < 46) { nearPath = true; break; }
+      if (nearPath) continue;
+      // keep clear of nodes
+      if (pts.some(p => Math.hypot(cx-p.x, cy-p.y) < 70)) continue;
+      // keep out of the lake
+      if (((cx-lx)**2)/((lrx+14)**2) + ((cy-ly)**2)/((lry+12)**2) < 1) continue;
+      treeList.push({ x: cx + (rnd(tx+ty)-0.5)*12, y: cy + (rnd(tx*3+ty)-0.5)*12, s: 0.85 + rnd(tx*5+ty)*0.4 });
+    }
+  }
+  treeList.sort((a, b) => a.y - b.y);
+  treeList.forEach(t => drawTree(g, t.x, t.y, t.s));
+
+  // 5) soft vignette so the UI frames the world
+  const vg = g.createRadialGradient(MAP_W/2, MAP_H/2, MAP_H*0.35, MAP_W/2, MAP_H/2, MAP_H*0.8);
+  vg.addColorStop(0, '#00000000'); vg.addColorStop(1, '#00000055');
+  g.fillStyle = vg; g.fillRect(0, 0, MAP_W, MAP_H);
+}
+function strokePath(g, pts) {
+  g.beginPath(); g.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    const mx = (pts[i-1].x + pts[i].x) / 2, my = (pts[i-1].y + pts[i].y) / 2;
+    g.quadraticCurveTo(pts[i-1].x, pts[i-1].y, mx, my);
+  }
+  g.lineTo(pts[pts.length-1].x, pts[pts.length-1].y); g.stroke();
+}
+function ellipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI*2); }
+function drawTree(g, x, y, s) {
+  g.fillStyle = '#00000033'; ellipse(g, x, y + 14*s, 16*s, 6*s); g.fill();   // shadow
+  g.fillStyle = '#6b4a2a'; g.fillRect(x - 3*s, y, 6*s, 14*s);                // trunk
+  g.fillStyle = '#245c39';                                                   // canopy
+  ellipse(g, x, y - 6*s, 16*s, 14*s); g.fill();
+  g.fillStyle = '#2e7346';
+  ellipse(g, x - 5*s, y - 10*s, 9*s, 8*s); g.fill();
+  g.fillStyle = '#38855222';
+  ellipse(g, x + 4*s, y - 12*s, 7*s, 6*s); g.fill();
+}
+
+// Animation loop: blit static terrain, then draw moving water shimmer.
+function animateMap() {
+  const cv = document.getElementById('mapCanvas');
+  if (!cv || !document.getElementById('screen-map').classList.contains('active')) {
+    mapAnimId = null; return;                                // stop when off-screen
+  }
+  const g = cv.getContext('2d');
+  mapT += 0.03;
+  g.clearRect(0, 0, MAP_W, MAP_H);
+  g.drawImage(terrainCanvas, 0, 0);
+
+  // animated shimmer highlights clipped to the lake
+  const lx = px(LAKE.x), ly = py(LAKE.y), lrx = px(LAKE.rx), lry = py(LAKE.ry);
+  g.save(); ellipse(g, lx, ly, lrx, lry); g.clip();
+  g.strokeStyle = '#bfe4ff88'; g.lineWidth = 3; g.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    const yy = ly - lry + (i + 0.5) * (lry*2/5);
+    const off = Math.sin(mapT + i) * 14;
+    g.beginPath();
+    g.moveTo(lx - lrx*0.6 + off, yy);
+    g.lineTo(lx - lrx*0.15 + off, yy);
+    g.moveTo(lx + lrx*0.1 + off, yy + 4);
+    g.lineTo(lx + lrx*0.5 + off, yy + 4);
+    g.stroke();
+  }
+  g.restore();
+
+  mapAnimId = requestAnimationFrame(animateMap);
+}
+
+function renderMap() {
+  renderLangBar();
+  const lessons = trackLessons();
+
+  // regenerate node layout + terrain when the track (or its length) changes
+  const key = currentTrack + ':' + lessons.length;
+  if (terrainKey !== key) { NODE_POS = genNodePos(lessons.length); terrainCanvas = null; terrainKey = key; }
+  if (!terrainCanvas) buildTerrain();
+
+  // place the clickable level pins over the terrain
+  const layer = document.getElementById('mapMarkers');
+  layer.innerHTML = '';
+  let heroIndex = 0;
+  lessons.forEach((lsn, i) => {
+    const done = state.completed.includes(lsn.id);
+    const unlocked = isUnlocked(i);
+    if (unlocked && !done) heroIndex = i;                    // duck stands on current level
+    else if (done && heroIndex <= i) heroIndex = Math.min(i + 1, lessons.length - 1);
+    const cls = done ? 'done' : (unlocked ? 'available' : 'locked');
+    const pos = NODE_POS[i];
+
+    const btn = document.createElement('button');
+    btn.className = 'wnode';
+    btn.style.left = (pos.x * 100) + '%';
+    btn.style.top  = (pos.y * 100) + '%';
+    if (!unlocked) btn.disabled = true;
+    btn.title = unlocked ? lsn.title : 'Locked — clear the previous level first';
+    btn.innerHTML =
+      `<div class="pin ${cls}"><span class="lvlno">${i+1}</span>${unlocked ? lsn.icon : '🔒'}</div>` +
+      `<div class="plate">${done ? '✓ ' : ''}${lsn.title}</div>`;
+    if (unlocked) btn.addEventListener('click', () => openLesson(lsn.id));
+    layer.appendChild(btn);
+  });
+
+  // move the duck adventurer onto the current level
+  const hero = document.getElementById('mapHero');
+  const hp = NODE_POS[heroIndex];
+  hero.style.left = (hp.x * 100) + '%';
+  hero.style.top  = (hp.y * 100) + '%';
+
+  // (re)start the terrain animation loop
+  if (!mapAnimId) mapAnimId = requestAnimationFrame(animateMap);
+}
+
+/* ============================================================================
+   LESSON flow
+   ============================================================================ */
+function openLesson(id) {
+  const lsn = allLessons().find(l => l.id === id);
+  if (!lsn) return;
+  currentTrack = lsn.lang;          // keep the map's active track in sync
+  currentLesson = lsn;
+  document.getElementById('lessonTitle').textContent   = lsn.icon + ' ' + lsn.title;
+  document.getElementById('lessonSub').textContent     = lsn.sub;
+  document.getElementById('lessonExplain').innerHTML   = lsn.explain;
+  document.getElementById('lessonExample').textContent = lsn.example;
+  document.getElementById('lessonTask').innerHTML      = lsn.task;
+  document.getElementById('editor').value              = lsn.starter;
+  setConsole('<span class="muted">Output will appear here… press ▶ RUN</span>');
+  go('lesson');
+  mascotSay(`Let's learn: ${lsn.title}!`, 'idle');
+  updateEngineTag();
+}
+function resetEditor() {
+  if (currentLesson) document.getElementById('editor').value = currentLesson.starter;
+  setConsole('<span class="muted">Editor reset. Give it another go! 🦆</span>');
+  playClick();
+}
+function showHint() {
+  if (!currentLesson) return;
+  playClick();
+  mascotSay(currentLesson.hint, 'idle', 6000);
+  setConsole('<span class="muted">💡 HINT: ' + escapeHtml(currentLesson.hint) + '</span>');
+}
+function setConsole(html) { document.getElementById('console').innerHTML = html; }
+
+/* ============================================================================
+   PYTHON EXECUTION — Pyodide with graceful local fallback
+   ============================================================================ */
+let pyodide = null, pyLoading = null, pyFailed = false;
+
+function updateEngineTag() {
+  const tag = document.getElementById('engineTag');
+  if (!tag) return;
+  const lang = currentLesson ? currentLesson.lang : 'python';
+  if (lang === 'javascript') { tag.textContent = '● real javascript'; return; }
+  if (pyodide) tag.textContent = '● real python (pyodide)';
+  else if (pyFailed) tag.textContent = '● lite mode (offline)';
+  else tag.textContent = '';
+}
+
+// Lazy-load Pyodide only when first needed, so the app opens instantly.
+function loadPyodide_() {
+  if (pyodide) return Promise.resolve(pyodide);
+  if (pyFailed) return Promise.reject('failed');
+  if (pyLoading) return pyLoading;
+
+  pyLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js';
+    s.onload = async () => {
+      try {
+        pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/' });
+        updateEngineTag();
+        resolve(pyodide);
+      } catch (e) { pyFailed = true; updateEngineTag(); reject(e); }
+    };
+    s.onerror = () => { pyFailed = true; updateEngineTag(); reject('script load error'); };
+    document.head.appendChild(s);
+  });
+  return pyLoading;
+}
+
+// Run python via Pyodide, capturing stdout. Returns {out, err}.
+async function runPython(code) {
+  const py = await loadPyodide_();
+  py.runPython(`
+import sys, io
+_cq_buf = io.StringIO()
+_cq_old = sys.stdout
+sys.stdout = _cq_buf
+`);
+  let err = null;
+  try {
+    py.runPython(code);
+  } catch (e) {
+    err = String(e.message || e);
+  }
+  const out = py.runPython('sys.stdout = _cq_old\n_cq_buf.getvalue()');
+  return { out: out || '', err };
+}
+
+/* ---- LITE fallback interpreter --------------------------------------------
+   A tiny, safe simulator that handles just enough Python for these lessons:
+   print("..."), print(number), simple arithmetic on int vars, range loops.
+   Used only when Pyodide can't be reached (e.g. no internet).
+--------------------------------------------------------------------------- */
+function runLite(code) {
+  const lines = code.replace(/\t/g,'    ').split('\n');
+  const vars = {};
+  const funcs = {};
+  const out = [];
+  let err = null;
+
+  const evalExpr = (expr) => {
+    expr = expr.trim();
+    // string literal
+    let m = expr.match(/^(['"])(.*)\1$/s);
+    if (m) return m[2];
+    // function call double(21)
+    m = expr.match(/^([a-zA-Z_]\w*)\((.*)\)$/);
+    if (m && funcs[m[1]]) {
+      const arg = evalExpr(m[2]);
+      return applyFunc(funcs[m[1]], arg);
+    }
+    // arithmetic / variables — only allow safe chars
+    let e = expr.replace(/\b([a-zA-Z_]\w*)\b/g, (w) => (w in vars ? vars[w] : w));
+    if (/^[-+*/%(). \d]+$/.test(e)) {
+      try { return Function('"use strict";return (' + e + ')')(); } catch(_) { return expr; }
+    }
+    return expr;
+  };
+  // Evaluate a boolean condition like  n % 2 == 0  or  age >= 18
+  const evalCond = (cond) => {
+    let e = cond.trim()
+      .replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\b/g,'!')
+      .replace(/\b([a-zA-Z_]\w*)\b/g, (w)=> {
+        if (w in vars) { const v = vars[w]; return typeof v==='string' ? JSON.stringify(v) : v; }
+        return w;
+      });
+    // allow only safe characters for comparison/arithmetic/logic
+    if (/^[-+*/%()<>=!&|. \d"'\w]+$/.test(e)) {
+      try { return !!Function('"use strict";return (' + e + ')')(); } catch(_){ return false; }
+    }
+    return false;
+  };
+  const applyFunc = (fn, arg) => {
+    const local = Object.assign({}, vars); local[fn.param] = arg;
+    for (const b of fn.body) {
+      const rm = b.trim().match(/^return\s+(.*)$/);
+      if (rm) {
+        let e = rm[1].replace(/\b([a-zA-Z_]\w*)\b/g, (w)=> (w===fn.param? arg : (w in local? local[w] : w)));
+        if (/^[-+*/%(). \d]+$/.test(e)) { try { return Function('return('+e+')')(); } catch(_){} }
+      }
+    }
+    return '';
+  };
+
+  try {
+    for (let i = 0; i < lines.length; i++) {
+      let raw = lines[i]; let line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+
+      // def name(param):
+      let m = line.match(/^def\s+([a-zA-Z_]\w*)\s*\(\s*([a-zA-Z_]\w*)\s*\)\s*:/);
+      if (m) {
+        const body = [];
+        let j = i + 1;
+        while (j < lines.length && (lines[j].startsWith('    ') || lines[j].trim()==='')) {
+          if (lines[j].trim()) body.push(lines[j]);
+          j++;
+        }
+        funcs[m[1]] = { param: m[2], body };
+        i = j - 1; continue;
+      }
+
+      // for i in range(a, b):
+      m = line.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\((.*)\)\s*:/);
+      if (m) {
+        const args = m[2].split(',').map(s => parseInt(evalExpr(s)));
+        let start = 0, end = 0, step = 1;
+        if (args.length === 1) end = args[0];
+        else { start = args[0]; end = args[1]; if (args[2]) step = args[2]; }
+        // gather loop body (indented)
+        const body = [];
+        let j = i + 1;
+        while (j < lines.length && (lines[j].startsWith('    ') || lines[j].trim()==='')) {
+          if (lines[j].trim()) body.push(lines[j].replace(/^    /,''));
+          j++;
+        }
+        for (let v = start; (step>0? v<end : v>end); v += step) {
+          vars[m[1]] = v;
+          for (const b of body) execSimple(b.trim());
+        }
+        i = j - 1; continue;
+      }
+
+      // if / elif / else  (indentation-based branches)
+      m = line.match(/^if\s+(.*):\s*$/);
+      if (m) {
+        // Collect a chain of branches: {cond, body[]}. cond=null means else.
+        const branches = [];
+        let cond = m[1];
+        let j = i + 1;
+        const gatherBody = () => {
+          const body = [];
+          while (j < lines.length && (lines[j].startsWith('    ') || lines[j].trim()==='')) {
+            if (lines[j].trim()) body.push(lines[j].replace(/^    /,''));
+            j++;
+          }
+          return body;
+        };
+        branches.push({ cond, body: gatherBody() });
+        // following elif / else at same (zero) indent
+        while (j < lines.length) {
+          const t = lines[j].trim();
+          let em = t.match(/^elif\s+(.*):\s*$/);
+          if (em && !lines[j].startsWith('    ')) { j++; branches.push({ cond: em[1], body: gatherBody() }); continue; }
+          if (t === 'else:' && !lines[j].startsWith('    ')) { j++; branches.push({ cond: null, body: gatherBody() }); continue; }
+          break;
+        }
+        // run the first matching branch
+        for (const br of branches) {
+          if (br.cond === null || evalCond(br.cond)) { br.body.forEach(b => execSimple(b.trim())); break; }
+        }
+        i = j - 1; continue;
+      }
+
+      execSimple(line);
+    }
+  } catch (e) { err = String(e.message || e); }
+
+  function execSimple(line) {
+    // print(...)
+    let m = line.match(/^print\((.*)\)\s*$/);
+    if (m) { out.push(String(evalExpr(m[1]))); return; }
+    // assignment  x = expr
+    m = line.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+    if (m) { vars[m[1]] = evalExpr(m[2]); return; }
+    // bare function call
+    m = line.match(/^([a-zA-Z_]\w*)\((.*)\)$/);
+    if (m && funcs[m[1]]) { applyFunc(funcs[m[1]], evalExpr(m[2])); return; }
+    // if/else are not needed for lite-supported lessons; ignore silently
+  }
+
+  return { out: out.join('\n') + (out.length ? '\n' : ''), err };
+}
+
+/* ---- JavaScript execution — real, native, sandboxed-ish -------------------
+   We capture console.log and return {out, err}. Runs the user's code with a
+   fresh Function scope so it can't touch our app variables by name.
+--------------------------------------------------------------------------- */
+function fmtVal(v) {
+  if (typeof v === 'string') return v;
+  if (v === undefined) return 'undefined';
+  if (v === null) return 'null';
+  try { return typeof v === 'object' ? JSON.stringify(v) : String(v); }
+  catch (_) { return String(v); }
+}
+function runJS(code) {
+  const logs = [];
+  const sandboxConsole = {
+    log:  (...a) => logs.push(a.map(fmtVal).join(' ')),
+    error:(...a) => logs.push(a.map(fmtVal).join(' ')),
+    warn: (...a) => logs.push(a.map(fmtVal).join(' ')),
+    info: (...a) => logs.push(a.map(fmtVal).join(' '))
+  };
+  let err = null;
+  try {
+    // eslint-disable-next-line no-new-func
+    const fn = new Function('console', '"use strict";\n' + code);
+    fn(sandboxConsole);
+  } catch (e) { err = String(e.message || e); }
+  return { out: logs.join('\n') + (logs.length ? '\n' : ''), err };
+}
+
+// Unified execute: dispatch by language. Python → Pyodide (Lite fallback).
+async function execute(code, lang) {
+  lang = lang || (currentLesson ? currentLesson.lang : 'python');
+  if (lang === 'javascript') return runJS(code);
+  try { return await runPython(code); }
+  catch (e) { return runLite(code); }
+}
+
+/* ---- Piston: run (almost) any language for real, over the network ---------
+   Uses the free public Piston API. First call fetches the runtime list so we
+   can pin an exact version for each language.
+--------------------------------------------------------------------------- */
+const PISTON = 'https://emkc.org/api/v2/piston';
+let pistonRuntimes = null;
+async function pistonResolve(matches) {
+  if (!pistonRuntimes) {
+    const r = await fetch(PISTON + '/runtimes');
+    if (!r.ok) throw new Error('Could not reach Piston (HTTP ' + r.status + ')');
+    pistonRuntimes = await r.json();
+  }
+  for (const m of matches) {
+    const hit = pistonRuntimes.find(rt => rt.language === m || (rt.aliases || []).includes(m));
+    if (hit) return { language: hit.language, version: hit.version };
+  }
+  throw new Error('That language is not available right now.');
+}
+async function runPiston(key, code) {
+  const L = playByKey(key);
+  if (!L) return { out: '', err: 'Unknown language: ' + key };
+  let resolved;
+  try {
+    resolved = await pistonResolve(L.match || [key]);
+    const res = await fetch(PISTON + '/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        language: resolved.language, version: resolved.version,
+        files: [{ name: 'main', content: code }]
+      })
+    });
+    if (!res.ok) throw new Error('Piston HTTP ' + res.status + (res.status === 429 ? ' (rate limited — wait a sec)' : ''));
+    const data = await res.json();
+    // Compilation failure → surface compiler errors
+    if (data.compile && typeof data.compile.code === 'number' && data.compile.code !== 0) {
+      return { out: '', err: (data.compile.stderr || data.compile.output || 'Compilation failed').trim() };
+    }
+    const run = data.run || {};
+    const out = (run.stdout || '');
+    const err = (run.stderr || '').trim();
+    return { out: out + (out && !out.endsWith('\n') ? '\n' : ''), err };
+  } catch (e) {
+    // Network/CORS/offline → friendly guidance
+    return { out: '', err: '🌐 ' + (e.message || e) + '\n(' + L.name + ' runs online via Piston — check your internet connection.)' };
+  }
+}
+
+// Run any Playground language: local for Python/JS, Piston for the rest.
+async function runAny(key, code) {
+  if (key === 'javascript') return runJS(code);
+  if (key === 'python')     return execute(code, 'python');
+  return await runPiston(key, code);
+}
+
+/* ---- RUN button ---------------------------------------------------------- */
+async function runCode(silent) {
+  const btn = document.getElementById('runBtn');
+  const code = document.getElementById('editor').value;
+  if (!silent) { btn.disabled = true; btn.textContent = '⏳ RUNNING'; setConsole('<span class="muted">Running your code…</span>'); }
+  const res = await execute(code);
+  if (!silent) { btn.disabled = false; btn.textContent = '▶ RUN'; }
+
+  if (res.err) {
+    state.hadError = true; save();     // remember for Bug Squasher badge
+    setConsole('<span class="err">🐛 Error:\n' + escapeHtml(res.err) + '</span>');
+    if (!silent) { playFail(); mascotSay(pick(FAILS), 'sad'); }
+  } else {
+    const text = res.out.trim() ? escapeHtml(res.out.replace(/\n+$/,'')) : '(no output)';
+    setConsole('<span class="ok">' + text + '</span>');
+  }
+  return res;
+}
+
+/* ---- SUBMIT button ------------------------------------------------------- */
+async function checkCode() {
+  if (!currentLesson) return;
+  const btn = document.getElementById('checkBtn');
+  btn.disabled = true; btn.textContent = '⏳ CHECKING';
+  const code = document.getElementById('editor').value;
+  const res = await execute(code);
+  btn.disabled = false; btn.textContent = '✓ SUBMIT';
+
+  if (res.err) {
+    state.hadError = true; save();
+    setConsole('<span class="err">🐛 Error:\n' + escapeHtml(res.err) + '</span>');
+    playFail(); mascotSay(pick(FAILS), 'sad');
+    return;
+  }
+
+  const passed = currentLesson.check(res.out, code);
+  const outHtml = res.out.trim() ? escapeHtml(res.out.replace(/\n+$/,'')) : '(no output)';
+
+  if (passed) {
+    setConsole('<span class="ok">' + outHtml + '\n\n✓ Challenge complete! 🎉</span>');
+    onLessonComplete(currentLesson);
+  } else {
+    setConsole('<span class="ok">' + outHtml + '</span>\n<span class="err">✗ Not quite — that doesn\'t match the goal yet.</span>');
+    playFail(); mascotSay(pick(FAILS), 'sad');
+  }
+}
+
+/* ============================================================================
+   COMPLETION → XP, streak, badges, animations
+   ============================================================================ */
+function onLessonComplete(lsn) {
+  const firstTime = !state.completed.includes(lsn.id);
+
+  playSuccess();
+  mascotSay(pick(CHEERS), 'cheer');
+  burstConfetti();
+
+  const beforeLvl = levelFromXP(state.xp).lvl;
+
+  if (firstTime) {
+    state.completed.push(lsn.id);
+    addXP(lsn.xp);
+    toast('+' + lsn.xp + ' XP!  ' + lsn.title + ' complete');
+  } else {
+    // replaying an already-done lesson gives a small bonus
+    addXP(10);
+    toast('+10 XP (replay bonus)');
+  }
+
+  touchStreak();
+  const afterLvl = levelFromXP(state.xp).lvl;
+  if (afterLvl > beforeLvl) setTimeout(() => levelUp(afterLvl), 700);
+
+  checkBadges({ justCompleted: lsn.id });
+  save();
+  refreshHUD();
+  setTimeout(renderMap, 100);
+}
+
+function addXP(amount) {
+  state.xp += amount;
+  save();
+  refreshHUD();
+}
+
+function levelUp(newLvl) {
+  playLevelUp();
+  flash();
+  burstConfetti(140);
+  showModal('🎉', 'LEVEL UP!', `You reached Level ${newLvl} — ${levelName(newLvl)}!`);
+  mascotSay('LEVEL UP! 🎉', 'cheer', 4000);
+  checkUnlocks();     // did this level grant a new reward?
+}
+
+/* ============================================================================
+   UNLOCKABLES — features/cosmetics earned by leveling up
+   ============================================================================ */
+function checkUnlocks() {
+  const lvl = levelFromXP(state.xp).lvl;
+  let unlockedSomething = false;
+  UNLOCKS.forEach(u => {
+    if (lvl >= u.level && !state.seenUnlocks.includes(u.id)) {
+      state.seenUnlocks.push(u.id);
+      unlockedSomething = true;
+      playBadge(); burstConfetti(120);
+      setTimeout(() => showModal(u.icon, 'NEW UNLOCK! 🎁', u.name + ' — ' + u.desc), 300);
+    }
+  });
+  if (unlockedSomething) { save(); refreshHUD(); }
+}
+
+/* ============================================================================
+   REWARDS screen
+   ============================================================================ */
+function renderRewards() {
+  const list = document.getElementById('rewardList');
+  const lvl = levelFromXP(state.xp).lvl;
+  list.innerHTML = '';
+  UNLOCKS.forEach(u => {
+    const on = lvl >= u.level;
+    const row = document.createElement('div');
+    row.className = 'reward ' + (on ? 'on' : 'off');
+    let toggle = '';
+    if (on && u.id === 'theme_synth') toggle = `<button class="rtoggle" onclick="setTheme('${state.theme==='synth'?'night':'synth'}')">${state.theme==='synth'?'ON':'OFF'}</button>`;
+    if (on && u.id === 'theme_forest') toggle = `<button class="rtoggle" onclick="setTheme('${state.theme==='forest'?'night':'forest'}')">${state.theme==='forest'?'ON':'OFF'}</button>`;
+    if (on && u.id === 'hat') toggle = `<button class="rtoggle" onclick="toggleHat()">${state.hat?'ON':'OFF'}</button>`;
+    if (on && u.id === 'terminal') toggle = `<button class="rtoggle" onclick="go('terminal')">OPEN</button>`;
+    row.innerHTML =
+      `<span class="rico">${u.icon}</span>
+       <div><div class="rname">${u.name}</div><div class="rdesc">${u.desc}</div></div>
+       <span class="rstate">${on ? 'UNLOCKED' : 'LV ' + u.level}</span>${toggle}`;
+    list.appendChild(row);
+  });
+  const count = UNLOCKS.filter(u => lvl >= u.level).length;
+  document.getElementById('rewardCount').textContent = `(${count}/${UNLOCKS.length} unlocked)`;
+}
+
+/* ---- Cosmetic unlocks: themes + mascot hat ---- */
+const THEMES = {
+  night:  {},   // default (defined in :root)
+  synth:  { '--bg':'#17081f','--bg-2':'#1e0a2b','--panel':'#2a123d','--panel-2':'#3a1a52',
+            '--accent':'#ff6ec7','--accent-2':'#4be1ff','--pink':'#ff9de2','--purple':'#b06cff' },
+  forest: { '--bg':'#0e1a12','--bg-2':'#122317','--panel':'#183024','--panel-2':'#1f4030',
+            '--accent':'#ffd76a','--accent-2':'#7fe0a0','--pink':'#f5a97f','--purple':'#8fce8f' }
+};
+function applyTheme() {
+  const root = document.documentElement;
+  // clear any previously-set overrides, then apply current theme
+  Object.keys(THEMES.synth).forEach(k => root.style.removeProperty(k));
+  const t = THEMES[state.theme] || {};
+  Object.entries(t).forEach(([k, v]) => root.style.setProperty(k, v));
+}
+function setTheme(name) {
+  if ((name === 'synth' && !isUnlocked_('theme_synth')) ||
+      (name === 'forest' && !isUnlocked_('theme_forest'))) { toast('Locked!'); return; }
+  state.theme = name; save(); applyTheme(); playClick();
+  toast(name === 'night' ? 'Default theme' : name[0].toUpperCase()+name.slice(1)+' theme on! 🎨');
+  renderRewards();
+}
+function applyHat() {
+  document.querySelectorAll('.duck').forEach(d => {
+    d.dataset.hat = state.hat ? '1' : '';
+  });
+  // hat on the map hero + fixed mascot via a ::before-like overlay span
+  const hero = document.getElementById('mapHero');
+  if (hero) hero.textContent = (state.hat ? '🎩' : '') + '🦆';
+  const mDuck = document.querySelector('#mascot .duck');
+  if (mDuck) mDuck.textContent = (state.hat ? '🎩' : '') + '🦆';
+}
+function toggleHat() {
+  if (!isUnlocked_('hat')) { toast('Locked!'); return; }
+  state.hat = !state.hat; save(); applyHat(); playClick();
+  toast(state.hat ? 'Lookin\' sharp! 🎩' : 'Hat off');
+  renderRewards();
+}
+
+/* ============================================================================
+   TERMINAL / PLAYGROUND  (an unlockable REPL)
+   ============================================================================ */
+let termLang = 'python';
+let termHistory = [], termHistIdx = -1, termReady = false;
+function initTerminal() {
+  // (re)build the language dropdown from the full Playground list
+  const sel = document.getElementById('termLang');
+  if (sel && !sel.dataset.built) {
+    sel.innerHTML = '';
+    const gLocal = document.createElement('optgroup'); gLocal.label = 'Runs locally';
+    const gNet   = document.createElement('optgroup'); gNet.label = 'Runs online (Piston)';
+    PLAY_LANGS.forEach(l => {
+      const o = document.createElement('option'); o.value = l.key; o.textContent = l.icon + ' ' + l.name;
+      (l.local ? gLocal : gNet).appendChild(o);
+    });
+    sel.appendChild(gLocal); sel.appendChild(gNet);
+    sel.dataset.built = '1';
+  }
+  if (sel) sel.value = termLang;
+
+  if (termReady) return;
+  termReady = true;
+  const out = document.getElementById('termOut');
+  out.innerHTML =
+    `<div class="sys">CodeQuest Playground — a real multi-language REPL 🦆</div>` +
+    `<div class="sys">Pick a language above. Python &amp; JavaScript run instantly; the rest run online.</div>` +
+    `<div class="sys">Type code below and press RUN (or Ctrl/⌘+Enter). ↑/↓ for history.</div>`;
+  const inp = document.getElementById('termIn');
+  inp.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); termRun(); }
+    else if (e.key === 'ArrowUp' && inp.selectionStart === 0 && termHistory.length) {
+      e.preventDefault(); termHistIdx = Math.max(0, termHistIdx - 1); inp.value = termHistory[termHistIdx] || '';
+    } else if (e.key === 'ArrowDown' && termHistIdx >= 0) {
+      e.preventDefault(); termHistIdx = Math.min(termHistory.length, termHistIdx + 1); inp.value = termHistory[termHistIdx] || '';
+    }
+  });
+}
+function termSwitch(loadStarter) {
+  termLang = document.getElementById('termLang').value;
+  const L = playByKey(termLang);
+  const out = document.getElementById('termOut');
+  out.innerHTML += `<div class="sys">— switched to ${L.icon} ${L.name}${L.local ? '' : ' (runs online)'} —</div>`;
+  out.scrollTop = out.scrollHeight;
+  // preload a starter snippet if the input is empty (or when jumping in from the map)
+  const inp = document.getElementById('termIn');
+  if (L.starter && (loadStarter === true || !inp.value.trim())) inp.value = L.starter;
+}
+async function termRun() {
+  const inp = document.getElementById('termIn');
+  const out = document.getElementById('termOut');
+  const code = inp.value;
+  if (!code.trim()) return;
+  const L = playByKey(termLang);
+  termHistory.push(code); termHistIdx = termHistory.length;
+  // echo the command
+  code.split('\n').forEach(line => {
+    const el = document.createElement('div'); el.className = 'cmd'; el.textContent = line; out.appendChild(el);
+  });
+  const running = document.createElement('div'); running.className = 'sys';
+  running.textContent = L && !L.local ? '…running ' + L.name + ' online' : '…running';
+  out.appendChild(running); out.scrollTop = out.scrollHeight;
+
+  const res = await runAny(termLang, code);
+  out.removeChild(running);
+  if (res.err) {
+    const el = document.createElement('div'); el.className = 'rerr'; el.textContent = '🐛 ' + res.err; out.appendChild(el);
+    playFail();
+  }
+  if (res.out && res.out.trim()) {
+    const el = document.createElement('div'); el.className = 'res'; el.textContent = res.out.replace(/\n+$/, ''); out.appendChild(el);
+    if (!res.err) playClick();
+  } else if (!res.err) {
+    const el = document.createElement('div'); el.className = 'res'; el.textContent = '(no output)'; out.appendChild(el);
+    playClick();
+  }
+  out.scrollTop = out.scrollHeight;
+  inp.value = ''; inp.focus();
+}
+function termClear() {
+  document.getElementById('termOut').innerHTML = '<div class="sys">Cleared. 🦆</div>';
+}
+
+/* ---- Streak logic -------------------------------------------------------- */
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function touchStreak() {
+  const today = todayStr();
+  if (state.lastDay === today) { /* already counted today */ }
+  else {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yStr = y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+    if (state.lastDay === yStr) state.streak += 1;   // consecutive day
+    else state.streak = 1;                           // reset / first day
+    state.lastDay = today;
+  }
+  save();
+}
+// Called on load: if the user missed more than a day, streak resets to 0 visually.
+function reconcileStreak() {
+  if (!state.lastDay) return;
+  const today = todayStr();
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yStr = y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+  if (state.lastDay !== today && state.lastDay !== yStr) {
+    state.streak = 0; save();
+  }
+}
+
+/* ============================================================================
+   BADGES
+   ============================================================================ */
+function grantBadge(id) {
+  if (state.badges.includes(id)) return;
+  const badge = BADGES.find(b => b.id === id);
+  if (!badge) return;
+  state.badges.push(id);
+  save();
+  refreshHUD();
+  // Celebrate!
+  playBadge();
+  burstConfetti(120);
+  setTimeout(() => showModal(badge.icon, 'Badge Unlocked!', badge.name + ' — ' + badge.desc), 400);
+}
+
+function checkBadges(ctx = {}) {
+  const done = state.completed.length;
+  const lvl = levelFromXP(state.xp).lvl;
+  const hour = new Date().getHours();
+
+  if (done >= 1) grantBadge('first_steps');
+  if (done >= 3) grantBadge('halfway');
+  if (trackDone('python') >= TRACKS.python.lessons.length) grantBadge('graduate');
+  if (state.completed.includes('l3')) grantBadge('loopmaster');
+  if (state.hadError && ctx.justCompleted) grantBadge('bug_squash');
+  if (lvl >= 5) grantBadge('level5');
+  if (state.streak >= 3) grantBadge('streak3');
+  if (state.streak >= 7) grantBadge('streak7');
+  if (hour >= 0 && hour < 5) grantBadge('nightowl');
+  if (hour >= 5 && hour < 8) grantBadge('earlybird');
+}
+
+function renderBadges() {
+  const grid = document.getElementById('badgeGrid');
+  grid.innerHTML = '';
+  BADGES.forEach(b => {
+    const has = state.badges.includes(b.id);
+    const el = document.createElement('div');
+    el.className = 'badge ' + (has ? 'unlocked' : 'locked');
+    el.innerHTML = `<span class="ico">${b.icon}</span>
+      <div class="bname">${b.name}</div>
+      <div class="bdesc">${has ? b.desc : '???'}</div>`;
+    grid.appendChild(el);
+  });
+  document.getElementById('badgeCount').textContent =
+    `(${state.badges.length}/${BADGES.length} unlocked)`;
+}
+
+/* ============================================================================
+   PROFILE
+   ============================================================================ */
+function renderProfile() {
+  const L = levelFromXP(state.xp);
+  document.getElementById('profLvl').textContent =
+    `Level ${L.lvl} — ${levelName(L.lvl)}`;
+  document.getElementById('profMeta').textContent =
+    `${state.xp} XP · ${state.badges.length} badges · ${state.completed.length}/${allLessons().length} lessons`;
+  const pct = ((state.xp - L.floor) / (L.next - L.floor)) * 100;
+  document.getElementById('profFill').style.width = pct + '%';
+  document.getElementById('profXpText').textContent =
+    `${state.xp - L.floor}/${L.next - L.floor} XP to Level ${L.lvl + 1}`;
+
+  // mini badge showcase (unlocked only, or hint)
+  const grid = document.getElementById('profBadges');
+  grid.innerHTML = '';
+  const shown = BADGES.filter(b => state.badges.includes(b.id));
+  if (shown.length === 0) {
+    grid.innerHTML = '<p class="sub" style="grid-column:1/-1">No badges yet — complete a lesson to earn your first! 🦆</p>';
+  } else {
+    shown.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'badge unlocked';
+      el.innerHTML = `<span class="ico">${b.icon}</span><div class="bname">${b.name}</div>`;
+      grid.appendChild(el);
+    });
+  }
+  document.getElementById('muteBtn').textContent = state.muted ? '🔇 SOUND: OFF' : '🔊 SOUND: ON';
+}
+
+/* ============================================================================
+   HUD (header) refresh + XP bar animation
+   ============================================================================ */
+function refreshHUD() {
+  const L = levelFromXP(state.xp);
+  document.getElementById('xpVal').textContent = state.xp;
+  document.getElementById('streakVal').textContent = state.streak;
+  document.getElementById('lvlLabel').textContent = 'LV ' + L.lvl;
+  const cur = state.xp - L.floor, span = L.next - L.floor;
+  document.getElementById('xpProgText').textContent = cur + '/' + span;
+  document.getElementById('xpFill').style.width = (cur / span * 100) + '%';
+  // reveal the terminal nav button once it's unlocked
+  const tnav = document.getElementById('nav-terminal');
+  if (tnav) tnav.style.display = isUnlocked_('terminal') ? '' : 'none';
+}
+
+/* ============================================================================
+   MASCOT speech
+   ============================================================================ */
+let mascotTimer = null;
+function mascotSay(text, mood='idle', ms=3500) {
+  const m = document.getElementById('mascot');
+  const b = document.getElementById('mascotBubble');
+  b.textContent = text;
+  b.classList.add('show');
+  m.classList.remove('cheer','sad');
+  if (mood === 'cheer') m.classList.add('cheer');
+  if (mood === 'sad')   m.classList.add('sad');
+  clearTimeout(mascotTimer);
+  mascotTimer = setTimeout(() => {
+    b.classList.remove('show');
+    m.classList.remove('cheer','sad');
+  }, ms);
+}
+
+/* ============================================================================
+   MODAL + toast + FX
+   ============================================================================ */
+// Celebrations can stack (level-up + unlock + badge at once), so queue them.
+let modalQueue = [], modalOpen = false;
+function showModal(icon, title, text) {
+  modalQueue.push({ icon, title, text });
+  if (!modalOpen) drainModal();
+}
+function drainModal() {
+  if (!modalQueue.length) { modalOpen = false; return; }
+  modalOpen = true;
+  const m = modalQueue.shift();
+  document.getElementById('modalIcon').textContent = m.icon;
+  document.getElementById('modalTitle').textContent = m.title;
+  document.getElementById('modalText').textContent = m.text;
+  const ov = document.getElementById('overlay');
+  ov.classList.remove('show'); void ov.offsetWidth;   // restart entrance animation
+  ov.classList.add('show');
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('show');
+  playClick();
+  setTimeout(drainModal, 260);   // show the next queued celebration, if any
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function flash() {
+  const f = document.getElementById('flash');
+  f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+}
+
+/* ---- Confetti (canvas particles) ----------------------------------------- */
+const cvs = document.getElementById('confetti');
+const ctx2d = cvs.getContext('2d');
+let confParticles = [];
+function sizeCanvas(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+sizeCanvas(); addEventListener('resize', sizeCanvas);
+const CONF_COLORS = ['#ffcb47','#6ce5b1','#ff7ac6','#5cc2ff','#a97bff','#ff6b6b','#ffffff'];
+function burstConfetti(count=80) {
+  for (let i = 0; i < count; i++) {
+    confParticles.push({
+      x: innerWidth/2 + (Math.random()-.5)*120,
+      y: innerHeight/2 + (Math.random()-.5)*60,
+      vx: (Math.random()-.5)*10,
+      vy: Math.random()*-11 - 3,
+      g: 0.32 + Math.random()*0.15,
+      size: 5 + Math.random()*7,
+      color: CONF_COLORS[(Math.random()*CONF_COLORS.length)|0],
+      rot: Math.random()*6.28, vr: (Math.random()-.5)*0.4,
+      life: 90 + Math.random()*40
+    });
+  }
+  if (!confRunning) { confRunning = true; requestAnimationFrame(confLoop); }
+}
+let confRunning = false;
+function confLoop() {
+  ctx2d.clearRect(0,0,cvs.width,cvs.height);
+  confParticles.forEach(p => {
+    p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
+    ctx2d.save();
+    ctx2d.translate(p.x, p.y); ctx2d.rotate(p.rot);
+    ctx2d.fillStyle = p.color;
+    ctx2d.fillRect(-p.size/2, -p.size/2, p.size, p.size);  // pixel squares
+    ctx2d.restore();
+  });
+  confParticles = confParticles.filter(p => p.life > 0 && p.y < cvs.height + 40);
+  if (confParticles.length) requestAnimationFrame(confLoop);
+  else { confRunning = false; ctx2d.clearRect(0,0,cvs.width,cvs.height); }
+}
+
+/* ============================================================================
+   MISC utils
+   ============================================================================ */
+function norm(s){ return (s||'').replace(/\r/g,'').trim().toLowerCase(); }
+function pick(arr){ return arr[(Math.random()*arr.length)|0]; }
+function escapeHtml(s){ return (s||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+function toggleMute() {
+  state.muted = !state.muted; save();
+  document.getElementById('muteBtn').textContent = state.muted ? '🔇 SOUND: OFF' : '🔊 SOUND: ON';
+  if (!state.muted) playClick();
+  toast(state.muted ? 'Sound muted' : 'Sound on 🔊');
+}
+
+function resetProgress() {
+  if (!confirm('Reset ALL progress, XP, streak and badges? This cannot be undone.')) return;
+  state = defaultState();
+  currentTrack = 'python';
+  save();
+  applyTheme(); applyHat();
+  refreshHUD(); renderMap(); renderProfile(); renderBadges();
+  toast('Progress reset — fresh start! 🦆');
+  mascotSay('New adventure begins!', 'idle');
+}
+
+/* ---- Editor niceties: Tab inserts spaces --------------------------------- */
+document.getElementById('editor').addEventListener('keydown', function(e){
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = this.selectionStart, en = this.selectionEnd;
+    this.value = this.value.slice(0,s) + '    ' + this.value.slice(en);
+    this.selectionStart = this.selectionEnd = s + 4;
+  }
+});
+// resume audio context on first interaction (browser autoplay policy)
+document.addEventListener('click', () => { const c = ac(); if (c && c.state === 'suspended') c.resume(); }, { once:false });
+
+/* ============================================================================
+   BOOT
+   ============================================================================ */
+function boot() {
+  reconcileStreak();
+  // Mark already-earned unlocks as "seen" so we don't re-pop them on reload,
+  // but still celebrate any that are genuinely new since last visit.
+  const lvl = levelFromXP(state.xp).lvl;
+  UNLOCKS.forEach(u => { if (lvl >= u.level && !state.seenUnlocks.includes(u.id)) state.seenUnlocks.push(u.id); });
+  save();
+  applyTheme();
+  applyHat();
+  refreshHUD();
+  renderMap();
+  checkBadges();          // in case time-based badges (night owl/early bird) apply
+  updateEngineTag();
+  // Warm, welcoming mascot line
+  const L = levelFromXP(state.xp).lvl;
+  const hi = state.completed.length
+    ? `Welcome back! Level ${L} 🦆`
+    : `Hi! I'm Quackers. Let's code! 🦆`;
+  setTimeout(() => mascotSay(hi, 'idle', 4500), 600);
+  // Pre-warm Pyodide quietly in the background for a snappy first run.
+  setTimeout(() => { loadPyodide_().catch(()=>{}); }, 1500);
+}
+boot();
+</script>
+</body>
+</html>
