@@ -537,7 +537,7 @@
   <section class="screen" id="screen-terminal">
     <button class="navbtn" onclick="go('map')">← BACK TO MAP</button>
     <h2 class="title" style="margin-top:14px">💻 Playground Terminal</h2>
-    <p class="sub">A real REPL. Write anything you like and run it — Python or JavaScript.</p>
+    <p class="sub">A real REPL for 17 languages. Python &amp; JavaScript run offline; C, C++, Java, Go, Rust, Ruby and more run online.</p>
     <div class="term">
       <div class="termbar">
         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
@@ -781,11 +781,31 @@ const TRACKS = {
 // tag each lesson with its language for the code runner
 Object.values(TRACKS).forEach(t => t.lessons.forEach(l => l.lang = t.key));
 
-// Honest "coming soon" languages shown (locked) in the picker
-const COMING_SOON = [
-  {name:'C', icon:'🔧'}, {name:'C++', icon:'➕'}, {name:'Java', icon:'☕'},
-  {name:'Go', icon:'🐹'}, {name:'Rust', icon:'🦀'}, {name:'Ruby', icon:'💎'}
+// Languages the Playground Terminal can run.
+//  • Python & JavaScript run locally (offline, instant).
+//  • Everything else runs for REAL via the public Piston API (emkc.org),
+//    which needs an internet connection.
+const PLAY_LANGS = [
+  { key:'python',     name:'Python',     icon:'🐍', local:true, starter:'print("Hello from Python 🐍")' },
+  { key:'javascript', name:'JavaScript', icon:'🟨', local:true, starter:'console.log("Hello from JavaScript 🟨")' },
+  { key:'cpp',        name:'C++',        icon:'➕', match:['c++','cpp'],           starter:'#include <iostream>\nint main(){ std::cout << "Hello from C++\\n"; }' },
+  { key:'c',          name:'C',          icon:'🔧', match:['c'],                   starter:'#include <stdio.h>\nint main(){ printf("Hello from C\\n"); return 0; }' },
+  { key:'java',       name:'Java',       icon:'☕', match:['java'],                starter:'public class Main{\n  public static void main(String[] a){\n    System.out.println("Hello from Java");\n  }\n}' },
+  { key:'go',         name:'Go',         icon:'🐹', match:['go','golang'],         starter:'package main\nimport "fmt"\nfunc main(){ fmt.Println("Hello from Go") }' },
+  { key:'rust',       name:'Rust',       icon:'🦀', match:['rust'],                starter:'fn main(){ println!("Hello from Rust"); }' },
+  { key:'ruby',       name:'Ruby',       icon:'💎', match:['ruby'],                starter:'puts "Hello from Ruby"' },
+  { key:'php',        name:'PHP',        icon:'🐘', match:['php'],                 starter:'<?php\necho "Hello from PHP\\n";' },
+  { key:'csharp',     name:'C#',         icon:'♯',  match:['csharp','cs','c#','csharp.net'], starter:'using System;\nclass P{ static void Main(){ Console.WriteLine("Hello from C#"); } }' },
+  { key:'typescript', name:'TypeScript', icon:'🧩', match:['typescript','ts'],     starter:'const msg: string = "Hello from TypeScript";\nconsole.log(msg);' },
+  { key:'kotlin',     name:'Kotlin',     icon:'🟣', match:['kotlin'],              starter:'fun main(){ println("Hello from Kotlin") }' },
+  { key:'swift',      name:'Swift',      icon:'🕊️', match:['swift'],               starter:'print("Hello from Swift")' },
+  { key:'lua',        name:'Lua',        icon:'🌙', match:['lua'],                 starter:'print("Hello from Lua")' },
+  { key:'bash',       name:'Bash',       icon:'💲', match:['bash','sh'],           starter:'echo "Hello from Bash"' },
+  { key:'r',          name:'R',          icon:'📊', match:['r','rscript'],         starter:'cat("Hello from R\\n")' },
+  { key:'perl',       name:'Perl',       icon:'🐪', match:['perl'],                starter:'print "Hello from Perl\\n";' }
 ];
+const playByKey = (k) => PLAY_LANGS.find(l => l.key === k);
+const isLocalLang = (k) => { const l = playByKey(k); return l && l.local; };
 
 let currentTrack = 'python';
 const trackLessons = () => TRACKS[currentTrack].lessons;
@@ -817,7 +837,7 @@ const UNLOCKS = [
   { id:'theme_synth',  level:4, icon:'🌆', name:'Synthwave Theme',     desc:'Neon palette. Toggle it in Rewards.' },
   { id:'hat',          level:5, icon:'🎩', name:'Mascot Top Hat',      desc:'Dress up Quackers in style.' },
   { id:'theme_forest', level:6, icon:'🌲', name:'Forest Theme',        desc:'A calm green palette.' },
-  { id:'more_langs',   level:7, icon:'🧪', name:'More Languages',      desc:'C, Java, Go & friends (coming soon).' }
+  { id:'more_langs',   level:7, icon:'🧪', name:'Polyglot Badge',      desc:'You can already run 17 languages in the terminal!' }
 ];
 const unlockById = (id) => UNLOCKS.find(u => u.id === id);
 const isUnlocked_ = (id) => { const u = unlockById(id); return u ? levelFromXP(state.xp).lvl >= u.level : false; };
@@ -934,14 +954,29 @@ function renderLangBar() {
     };
     bar.appendChild(chip);
   });
-  // honest "coming soon" languages
-  COMING_SOON.forEach(l => {
+  // every other language → runs for real in the Playground Terminal
+  const termOpen = isUnlocked_('terminal');
+  PLAY_LANGS.filter(l => !l.local).forEach(l => {
     const chip = document.createElement('button');
-    chip.className = 'langchip locked';
-    chip.innerHTML = `${l.icon} ${l.name} <small>SOON</small>`;
-    chip.onclick = () => toast(l.name + ' is coming soon! 🔧');
+    chip.className = 'langchip' + (termOpen ? '' : ' locked');
+    chip.innerHTML = `${l.icon} ${l.name} <small>${termOpen ? 'TERM' : '🔒'}</small>`;
+    chip.onclick = () => openInTerminal(l.key);
     bar.appendChild(chip);
   });
+}
+
+// Jump into the terminal preset to a given language.
+function openInTerminal(key) {
+  if (!isUnlocked_('terminal')) {
+    toast('💻 Terminal unlocks at Level ' + unlockById('terminal').level);
+    mascotSay('Reach Level ' + unlockById('terminal').level + ' to run every language!', 'idle');
+    playFail(); return;
+  }
+  termLang = key;
+  go('terminal');
+  const sel = document.getElementById('termLang');
+  if (sel) sel.value = key;
+  termSwitch(true);
 }
 
 /* ============================================================================
@@ -1416,6 +1451,61 @@ async function execute(code, lang) {
   catch (e) { return runLite(code); }
 }
 
+/* ---- Piston: run (almost) any language for real, over the network ---------
+   Uses the free public Piston API. First call fetches the runtime list so we
+   can pin an exact version for each language.
+--------------------------------------------------------------------------- */
+const PISTON = 'https://emkc.org/api/v2/piston';
+let pistonRuntimes = null;
+async function pistonResolve(matches) {
+  if (!pistonRuntimes) {
+    const r = await fetch(PISTON + '/runtimes');
+    if (!r.ok) throw new Error('Could not reach Piston (HTTP ' + r.status + ')');
+    pistonRuntimes = await r.json();
+  }
+  for (const m of matches) {
+    const hit = pistonRuntimes.find(rt => rt.language === m || (rt.aliases || []).includes(m));
+    if (hit) return { language: hit.language, version: hit.version };
+  }
+  throw new Error('That language is not available right now.');
+}
+async function runPiston(key, code) {
+  const L = playByKey(key);
+  if (!L) return { out: '', err: 'Unknown language: ' + key };
+  let resolved;
+  try {
+    resolved = await pistonResolve(L.match || [key]);
+    const res = await fetch(PISTON + '/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        language: resolved.language, version: resolved.version,
+        files: [{ name: 'main', content: code }]
+      })
+    });
+    if (!res.ok) throw new Error('Piston HTTP ' + res.status + (res.status === 429 ? ' (rate limited — wait a sec)' : ''));
+    const data = await res.json();
+    // Compilation failure → surface compiler errors
+    if (data.compile && typeof data.compile.code === 'number' && data.compile.code !== 0) {
+      return { out: '', err: (data.compile.stderr || data.compile.output || 'Compilation failed').trim() };
+    }
+    const run = data.run || {};
+    const out = (run.stdout || '');
+    const err = (run.stderr || '').trim();
+    return { out: out + (out && !out.endsWith('\n') ? '\n' : ''), err };
+  } catch (e) {
+    // Network/CORS/offline → friendly guidance
+    return { out: '', err: '🌐 ' + (e.message || e) + '\n(' + L.name + ' runs online via Piston — check your internet connection.)' };
+  }
+}
+
+// Run any Playground language: local for Python/JS, Piston for the rest.
+async function runAny(key, code) {
+  if (key === 'javascript') return runJS(code);
+  if (key === 'python')     return execute(code, 'python');
+  return await runPiston(key, code);
+}
+
 /* ---- RUN button ---------------------------------------------------------- */
 async function runCode(silent) {
   const btn = document.getElementById('runBtn');
@@ -1598,13 +1688,28 @@ function toggleHat() {
 let termLang = 'python';
 let termHistory = [], termHistIdx = -1, termReady = false;
 function initTerminal() {
+  // (re)build the language dropdown from the full Playground list
+  const sel = document.getElementById('termLang');
+  if (sel && !sel.dataset.built) {
+    sel.innerHTML = '';
+    const gLocal = document.createElement('optgroup'); gLocal.label = 'Runs locally';
+    const gNet   = document.createElement('optgroup'); gNet.label = 'Runs online (Piston)';
+    PLAY_LANGS.forEach(l => {
+      const o = document.createElement('option'); o.value = l.key; o.textContent = l.icon + ' ' + l.name;
+      (l.local ? gLocal : gNet).appendChild(o);
+    });
+    sel.appendChild(gLocal); sel.appendChild(gNet);
+    sel.dataset.built = '1';
+  }
+  if (sel) sel.value = termLang;
+
   if (termReady) return;
   termReady = true;
   const out = document.getElementById('termOut');
   out.innerHTML =
-    `<div class="sys">CodeQuest Playground — a real ${termLang === 'python' ? 'Python' : 'JavaScript'} REPL 🦆</div>` +
-    `<div class="sys">Type code below and press RUN (or Ctrl/⌘+Enter). Try:  ` +
-    (termLang === 'python' ? `print("hi")</div>` : `console.log("hi")</div>`);
+    `<div class="sys">CodeQuest Playground — a real multi-language REPL 🦆</div>` +
+    `<div class="sys">Pick a language above. Python &amp; JavaScript run instantly; the rest run online.</div>` +
+    `<div class="sys">Type code below and press RUN (or Ctrl/⌘+Enter). ↑/↓ for history.</div>`;
   const inp = document.getElementById('termIn');
   inp.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); termRun(); }
@@ -1615,34 +1720,42 @@ function initTerminal() {
     }
   });
 }
-function termSwitch() {
+function termSwitch(loadStarter) {
   termLang = document.getElementById('termLang').value;
+  const L = playByKey(termLang);
   const out = document.getElementById('termOut');
-  out.innerHTML += `<div class="sys">— switched to ${termLang === 'python' ? 'Python 🐍' : 'JavaScript 🟨'} —</div>`;
+  out.innerHTML += `<div class="sys">— switched to ${L.icon} ${L.name}${L.local ? '' : ' (runs online)'} —</div>`;
   out.scrollTop = out.scrollHeight;
+  // preload a starter snippet if the input is empty (or when jumping in from the map)
+  const inp = document.getElementById('termIn');
+  if (L.starter && (loadStarter === true || !inp.value.trim())) inp.value = L.starter;
 }
 async function termRun() {
   const inp = document.getElementById('termIn');
   const out = document.getElementById('termOut');
   const code = inp.value;
   if (!code.trim()) return;
+  const L = playByKey(termLang);
   termHistory.push(code); termHistIdx = termHistory.length;
   // echo the command
   code.split('\n').forEach(line => {
     const el = document.createElement('div'); el.className = 'cmd'; el.textContent = line; out.appendChild(el);
   });
-  const runBtnRunning = document.createElement('div'); runBtnRunning.className = 'sys'; runBtnRunning.textContent = '…running';
-  out.appendChild(runBtnRunning); out.scrollTop = out.scrollHeight;
+  const running = document.createElement('div'); running.className = 'sys';
+  running.textContent = L && !L.local ? '…running ' + L.name + ' online' : '…running';
+  out.appendChild(running); out.scrollTop = out.scrollHeight;
 
-  const res = await execute(code, termLang);
-  out.removeChild(runBtnRunning);
+  const res = await runAny(termLang, code);
+  out.removeChild(running);
   if (res.err) {
     const el = document.createElement('div'); el.className = 'rerr'; el.textContent = '🐛 ' + res.err; out.appendChild(el);
     playFail();
-  } else {
-    const text = res.out.replace(/\n+$/, '');
-    const el = document.createElement('div'); el.className = 'res';
-    el.textContent = text || '(no output)'; out.appendChild(el);
+  }
+  if (res.out && res.out.trim()) {
+    const el = document.createElement('div'); el.className = 'res'; el.textContent = res.out.replace(/\n+$/, ''); out.appendChild(el);
+    if (!res.err) playClick();
+  } else if (!res.err) {
+    const el = document.createElement('div'); el.className = 'res'; el.textContent = '(no output)'; out.appendChild(el);
     playClick();
   }
   out.scrollTop = out.scrollHeight;
