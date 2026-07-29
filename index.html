@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- ==== ÉDITABLE : identité & référencement ============================ -->
+  <title>ÉLAN — Collection Automne 2026</title>
+  <meta name="description" content="ÉLAN — Vêtements et accessoires. Collection Automne 2026 : lignes nettes, matières nobles, silhouettes essentielles.">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- Open Graph (partage sur les réseaux) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ÉLAN — Collection Automne 2026">
+  <meta property="og:description" content="Lignes nettes, matières nobles, silhouettes essentielles.">
+
+  <!-- Les images viennent d'Unsplash : on ouvre la connexion au plus tôt -->
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+
+  <!-- Feuilles de style, dans l'ordre : tokens → base → structure → composants -->
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+
+  <!-- Sans JavaScript : le contenu reste entièrement visible -->
+  <noscript>
+    <style>
+      .reveal { opacity: 1; transform: none; }
+      .media img, .hero__media img { opacity: 1; }
+    </style>
+  </noscript>
+</head>
+
+<body id="top">
+
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- ======================================================================
+       HEADER
+       Transparent sur le hero, blanc au scroll (assets/js/header.js).
+       Astuce : ajouter l'attribut data-solid au <header> le rend blanc en
+       permanence — utile sur une page intérieure sans hero.
+       ====================================================================== -->
+  <header class="header" data-header>
+    <div class="header__inner">
+
+      <!-- Bouton menu — visible en dessous de 960px uniquement -->
+      <button class="icon-btn header__burger" type="button"
+              data-menu-toggle aria-expanded="false" aria-controls="menu-mobile">
+        <span class="burger" aria-hidden="true"><span></span><span></span></span>
+        <span class="sr-only">Menu</span>
+      </button>
+
+      <!-- ==== ÉDITABLE : entrées du menu ==== -->
+      <nav class="nav" aria-label="Navigation principale">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="#nouveautes">Nouveautés</a></li>
+          <li><a class="nav__link" href="#categories">Femme</a></li>
+          <li><a class="nav__link" href="#categories">Homme</a></li>
+          <li><a class="nav__link" href="#categories">Enfant</a></li>
+          <li><a class="nav__link" href="#editorial">À propos</a></li>
+        </ul>
+      </nav>
+
+      <!-- ==== ÉDITABLE : nom de la marque ==== -->
+      <a class="logo" href="#top">Élan</a>
+
+      <div class="header__actions">
+        <button class="icon-btn" type="button" data-search-open aria-controls="recherche">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <circle cx="8.75" cy="8.75" r="6"></circle>
+            <line x1="13.25" y1="13.25" x2="18" y2="18"></line>
+          </svg>
+          <span class="sr-only">Rechercher</span>
+        </button>
+
+        <a class="icon-btn" href="#">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <circle cx="10" cy="6.5" r="3.5"></circle>
+            <path d="M3.5 17.5c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path>
+          </svg>
+          <span class="sr-only">Mon compte</span>
+        </a>
+
+        <a class="icon-btn" href="#">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <path d="M4 6h12l-1 11H5L4 6Z"></path>
+            <path d="M7.25 6V4.75a2.75 2.75 0 0 1 5.5 0V6"></path>
+          </svg>
+          <!-- ==== ÉDITABLE : nombre d'articles (0 = pastille masquée) ==== -->
+          <span class="icon-btn__count" data-count="0" aria-hidden="true">0</span>
+          <span class="sr-only">Panier — 0 article</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MENU MOBILE — panneau plein écran, sous le header
+       ====================================================================== -->
+  <nav class="mobile-nav" id="menu-mobile" data-mobile-nav aria-hidden="true" aria-label="Navigation mobile">
+    <ul class="mobile-nav__list">
+      <li><a class="mobile-nav__link" href="#nouveautes">Nouveautés</a></li>
+      <li><a class="mobile-nav__link" href="#categories">Femme</a></li>
+      <li><a class="mobile-nav__link" href="#categories">Homme</a></li>
+      <li><a class="mobile-nav__link" href="#categories">Enfant</a></li>
+      <li><a class="mobile-nav__link" href="#editorial">À propos</a></li>
+    </ul>
+    <div class="mobile-nav__foot">
+      <a href="#">Boutiques</a>
+      <a href="#">Aide</a>
+      <a href="#">France / FR</a>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       RECHERCHE — plein écran, au-dessus de tout
+       ====================================================================== -->
+  <div class="search" id="recherche" data-search aria-hidden="true" role="dialog" aria-modal="true" aria-label="Recherche">
+    <div class="search__top">
+      <button class="icon-btn" type="button" data-search-close>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+          <line x1="4" y1="4" x2="16" y2="16"></line>
+          <line x1="16" y1="4" x2="4" y2="16"></line>
+        </svg>
+        <span class="sr-only">Fermer la recherche</span>
+      </button>
+    </div>
+
+    <div class="search__body">
+      <form class="search__field" role="search">
+        <label class="sr-only" for="q">Rechercher un article</label>
+        <input id="q" type="search" name="q" placeholder="Rechercher" autocomplete="off">
+        <button class="icon-btn" type="submit">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <circle cx="8.75" cy="8.75" r="6"></circle>
+            <line x1="13.25" y1="13.25" x2="18" y2="18"></line>
+          </svg>
+          <span class="sr-only">Lancer la recherche</span>
+        </button>
+      </form>
+
+      <!-- ==== ÉDITABLE : suggestions ==== -->
+      <div class="search__suggestions">
+        <a href="#nouveautes">Manteaux</a>
+        <a href="#nouveautes">Blazers</a>
+        <a href="#nouveautes">Maille</a>
+        <a href="#nouveautes">Chaussures</a>
+        <a href="#nouveautes">Accessoires</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="contenu">
+
+    <!-- ==================================================================
+         1. HERO — image plein écran, texte minimal, un seul bouton
+         ================================================================== -->
+    <section class="hero is-on-dark" data-hero aria-label="Collection Automne 2026">
+      <div class="hero__media">
+        <!-- ==== ÉDITABLE : image du hero ==== -->
+        <img
+          src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=80"
+          srcset="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80 1200w,
+                  https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=2000&q=80 2000w"
+          sizes="100vw"
+          alt="Deux silhouettes en total look clair, collection Automne 2026"
+          fetchpriority="high" decoding="async" data-fade>
+      </div>
+
+      <div class="hero__content">
+        <p class="label">Nouvelle saison</p>
+        <h1 class="hero__title">Collection<br>Automne 2026</h1>
+        <p class="hero__text">
+          Des lignes nettes, des matières nobles, une garde-robe pensée pour durer.
+        </p>
+        <a class="btn btn--light hero__cta" href="#nouveautes">Découvrir</a>
+      </div>
+
+      <p class="hero__scroll" aria-hidden="true">Défiler</p>
+    </section>
+
+    <!-- ==================================================================
+         2. CATÉGORIES — grandes images cliquables, bord à bord
+         ================================================================== -->
+    <section class="section container container--flush" id="categories" aria-labelledby="titre-categories">
+      <h2 class="sr-only" id="titre-categories">Catégories</h2>
+
+      <div class="categories" data-reveal-group>
+
+        <!-- ==== ÉDITABLE : catégorie 1 ==== -->
+        <a class="category media-zoom reveal is-on-dark" href="#nouveautes">
+          <div class="media media--veiled">
+            <img
+              src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80"
+              srcset="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80 800w,
+                      https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=80 1400w"
+              sizes="(min-width: 64em) 33vw, 100vw"
+              alt="Silhouette femme, manteau et sacs" loading="lazy" decoding="async" data-fade>
+          </div>
+          <div class="category__caption">
+            <h3 class="category__title">Femme</h3>
+            <span class="category__link">Voir la sélection</span>
+          </div>
+        </a>
+
+        <!-- ==== ÉDITABLE : catégorie 2 ==== -->
+        <a class="category media-zoom reveal is-on-dark" href="#nouveautes">
+          <div class="media media--veiled">
+            <img
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200&q=80"
+              srcset="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80 800w,
+                      https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1400&q=80 1400w"
+              sizes="(min-width: 64em) 33vw, 100vw"
+              alt="Silhouette homme, veste structurée" loading="lazy" decoding="async" data-fade>
+          </div>
+          <div class="category__caption">
+            <h3 class="category__title">Homme</h3>
+            <span class="category__link">Voir la sélection</span>
+          </div>
+        </a>
+
+        <!-- ==== ÉDITABLE : catégorie 3 ==== -->
+        <a class="category media-zoom reveal is-on-dark" href="#nouveautes">
+          <div class="media media--veiled">
+            <img
+              src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=1200&q=80"
+              srcset="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80 800w,
+                      https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=1400&q=80 1400w"
+              sizes="(min-width: 64em) 33vw, 100vw"
+              alt="Silhouette enfant, vêtements en coton" loading="lazy" decoding="async" data-fade>
+          </div>
+          <div class="category__caption">
+            <h3 class="category__title">Enfant</h3>
+            <span class="category__link">Voir la sélection</span>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         3. NOUVEAUTÉS — grille produits : image, nom, prix. Rien de plus.
+         ================================================================== -->
+    <section class="section container" id="nouveautes" aria-labelledby="titre-nouveautes">
+      <div class="section-head reveal">
+        <p class="label label--muted">Automne 2026</p>
+        <h2 class="section-head__title" id="titre-nouveautes">Nouveautés</h2>
+        <p class="section-head__text">
+          Les premières pièces de la saison, disponibles en ligne et en boutique.
+        </p>
+      </div>
+
+      <!-- ==== ÉDITABLE : produits (dupliquer un bloc <a class="product">) ==== -->
+      <div class="products" data-reveal-group>
+
+        <a class="product media-zoom reveal" href="#">
+          <div class="media">
+            <img
+              src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80"
+              srcset="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80 600w,
+                      https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1000&q=80 1000w"
+              sizes="(min-width: 64em) 25vw, 50vw"
+              alt="Manteau long en laine mélangée" loading="lazy" decoding="async" data-fade>
+          </div>
+          <h3 class="product__name">Manteau long en laine mélangée</h3>
+          <p class="product__price">149,00 €</p>
+        </a>
+
+        <a class="product media-zoom reveal" href="#">
+          <div class="media">
+            <img
+              src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=800&q=80"
+              srcset="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=600&q=80 600w,
+                      https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1000&q=80 1000w"
+              sizes="(min-width: 64em) 25vw, 50vw"
+              alt="Chemise en popeline de coton" loading="lazy" decoding="async" data-fade>
+          </div>
+          <h3 class="product__name">Chemise en popeline de coton</h3>
+          <p class="product__price">39,95 €</p>
+        </a>
+
+        <a class="product media-zoom reveal" href="#">
+          <div class="media">
+            <img
+              src="https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=800&q=80"
+              srcset="https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=600&q=80 600w,
+                      https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=1000&q=80 1000w"
+              sizes="(min-width: 64em) 25vw, 50vw"
+              alt="Blazer structuré à épaules marquées" loading="lazy" decoding="async" data-fade>
+          </div>
+          <h3 class="product__name">Blazer structuré</h3>
+          <p class="product__price">129,00 €</p>
+        </a>
+
+        <a class="product media-zoom reveal" href="#">
+          <div class="media">
+            <img
+              src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"
+              srcset="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80 600w,
+                      https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=80 1000w"
+              sizes="(min-width: 64em) 25vw, 50vw"
+              alt="Robe midi en satin" loading="lazy" decoding="async" data-fade>
+          </div>
+          <h3 class="product__name">Robe midi satinée</h3>
+          <p class="product__price">69,95 €</p>
+        </a>
+
+        <a class="product media-zoom reveal" href="#">
+          <div class="media">
+            <img
+              src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=800&q=80"
+              srcset="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80 600w,
+                      https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=80 1000w"
+              sizes="(min-width: 64em) 25vw, 50vw"
+              alt="Maille fine à col montant" loading="lazy" decoding="async" data-fade>
+          </div>
+          <h3 class="product__name">Maille fine à col montant</h3>
+          <p class="product__price">45,95 €</p>
+        </a>
+
+        <a class="product media-zoom reveal" href="#">
+          <div class="media">
+            <img
+              src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80"
+              srcset="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=600&q=80 600w,
+                      https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1000&q=80 1000w"
+              sizes="(min-width: 64em) 25vw, 50vw"
+              alt="Pantalon droit à pinces" loading="lazy" decoding="async" data-fade>
+          </div>
+          <h3 class="product__name">Pantalon droit à pinces</h3>
+          <p class="product__price">59,95 €</p>
+        </a>
+
+        <a class="product media-zoom reveal" href="#">
+          <div class="media">
+            <img
+              src="https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?auto=format&fit=crop&w=800&q=80"
+              srcset="https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?auto=format&fit=crop&w=600&q=80 600w,
+                      https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?auto=format&fit=crop&w=1000&q=80 1000w"
+              sizes="(min-width: 64em) 25vw, 50vw"
+              alt="Trench ceinturé" loading="lazy" decoding="async" data-fade>
+          </div>
+          <h3 class="product__name">Trench ceinturé</h3>
+          <p class="product__price">159,00 €</p>
+        </a>
+
+        <a class="product media-zoom reveal" href="#">
+          <div class="media">
+            <img
+              src="https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?auto=format&fit=crop&w=800&q=80"
+              srcset="https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?auto=format&fit=crop&w=600&q=80 600w,
+                      https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?auto=format&fit=crop&w=1000&q=80 1000w"
+              sizes="(min-width: 64em) 25vw, 50vw"
+              alt="Bottines en cuir lisse" loading="lazy" decoding="async" data-fade>
+          </div>
+          <h3 class="product__name">Bottines en cuir lisse</h3>
+          <p class="product__price">99,95 €</p>
+        </a>
+
+      </div>
+
+      <div class="products-foot reveal">
+        <a class="btn" href="#">Voir tout</a>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         4. ÉDITORIAL / LOOKBOOK — grande image + texte court
+         ================================================================== -->
+    <section class="section section--cream" id="editorial" aria-labelledby="titre-editorial">
+      <div class="container">
+
+        <div class="editorial" data-reveal-group>
+          <div class="editorial__media reveal media-zoom">
+            <div class="media">
+              <img
+                src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=1400&q=80"
+                srcset="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80 900w,
+                        https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=1600&q=80 1600w"
+                sizes="(min-width: 60em) 58vw, 100vw"
+                alt="Éditorial : silhouette en manteau clair, lumière naturelle" loading="lazy" decoding="async" data-fade>
+            </div>
+          </div>
+
+          <!-- ==== ÉDITABLE : texte éditorial 1 ==== -->
+          <div class="editorial__body reveal">
+            <p class="label label--muted">01 — Éditorial</p>
+            <h2 class="editorial__title" id="titre-editorial">La lumière du nord</h2>
+            <p class="editorial__text">
+              Une garde-robe pensée pour la saison froide : laines peignées, cotons
+              épais, coupes droites. Les volumes s'allongent, les couleurs se retirent.
+              Photographié à Copenhague, en lumière naturelle.
+            </p>
+            <a class="link-underline" href="#">Voir le lookbook</a>
+          </div>
+        </div>
+
+        <div class="editorial editorial--reverse" data-reveal-group>
+          <div class="editorial__media reveal media-zoom">
+            <div class="media">
+              <img
+                src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1400&q=80"
+                srcset="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=900&q=80 900w,
+                        https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1600&q=80 1600w"
+                sizes="(min-width: 60em) 58vw, 100vw"
+                alt="Éditorial : détail de matière et d'accessoires" loading="lazy" decoding="async" data-fade>
+            </div>
+          </div>
+
+          <!-- ==== ÉDITABLE : texte éditorial 2 ==== -->
+          <div class="editorial__body reveal">
+            <p class="label label--muted">02 — Atelier</p>
+            <h2 class="editorial__title">Le geste juste</h2>
+            <p class="editorial__text">
+              Chaque pièce naît d'un patronage unique, retravaillé jusqu'à
+              l'essentiel. Nos ateliers partenaires, en Europe et au Portugal,
+              travaillent des matières certifiées et traçables.
+            </p>
+            <a class="link-underline" href="#">Notre démarche</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       5. FOOTER
+       ====================================================================== -->
+  <footer class="footer">
+    <div class="container">
+
+      <div class="footer__grid">
+
+        <!-- ==== ÉDITABLE : colonnes de liens ==== -->
+        <div>
+          <h2 class="label footer__col-title">Aide</h2>
+          <ul class="footer__links">
+            <li><a href="#">Livraison</a></li>
+            <li><a href="#">Retours et échanges</a></li>
+            <li><a href="#">Guide des tailles</a></li>
+            <li><a href="#">Nous contacter</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="label footer__col-title">Maison</h2>
+          <ul class="footer__links">
+            <li><a href="#editorial">À propos</a></li>
+            <li><a href="#">Boutiques</a></li>
+            <li><a href="#">Durabilité</a></li>
+            <li><a href="#">Carrières</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="label footer__col-title">Suivez-nous</h2>
+          <ul class="footer__links">
+            <li><a href="#">Instagram</a></li>
+            <li><a href="#">Pinterest</a></li>
+            <li><a href="#">TikTok</a></li>
+            <li><a href="#">YouTube</a></li>
+          </ul>
+        </div>
+
+        <!-- ==== ÉDITABLE : newsletter ==== -->
+        <div>
+          <h2 class="label footer__col-title">Newsletter</h2>
+          <p class="footer__text">
+            Nouveautés, éditoriaux et accès anticipé aux collections.
+          </p>
+
+          <form data-newsletter novalidate>
+            <label class="sr-only" for="email">Adresse e-mail</label>
+            <div class="field">
+              <input id="email" type="email" name="email" placeholder="Adresse e-mail"
+                     autocomplete="email" aria-describedby="newsletter-msg">
+              <button class="field__submit" type="submit">
+                <svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                  <line x1="0" y1="6" x2="22" y2="6"></line>
+                  <polyline points="17,1 23,6 17,11"></polyline>
+                </svg>
+                <span class="sr-only">S'inscrire à la newsletter</span>
+              </button>
+            </div>
+            <p class="field__msg" id="newsletter-msg" role="status" data-newsletter-msg></p>
+          </form>
+        </div>
+
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__copy">© <span data-year>2026</span> Élan — Tous droits réservés</p>
+
+        <nav class="footer__legal" aria-label="Informations légales">
+          <a href="#">Mentions légales</a>
+          <a href="#">Confidentialité</a>
+          <a href="#">Cookies</a>
+          <a href="#">CGV</a>
+        </nav>
+
+        <p class="footer__locale">France / Français</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Scripts en `defer` : ils n'empêchent jamais l'affichage -->
+  <script src="assets/js/header.js" defer></script>
+  <script src="assets/js/reveal.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

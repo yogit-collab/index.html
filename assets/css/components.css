@@ -1,0 +1,308 @@
+/* ==========================================================================
+   COMPONENTS — Éléments réutilisables
+   Boutons, images, cartes produit, formulaires, animations d'apparition
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. BOUTONS
+   Rectangles nets, filet 1px, capitales espacées. Aucune ombre, aucun arrondi.
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-block;
+  padding: 0.95rem 2.5rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: var(--c-ink);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  text-align: center;
+  transition: background-color var(--dur-base) var(--ease),
+              color var(--dur-base) var(--ease),
+              border-color var(--dur-base) var(--ease);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  background: var(--c-ink);
+  color: var(--c-white);
+}
+
+/* Variante posée sur une image sombre (hero) */
+.btn--light {
+  color: var(--c-white);
+}
+
+.btn--light:hover,
+.btn--light:focus-visible {
+  background: var(--c-white);
+  color: var(--c-ink);
+}
+
+/* Lien souligné discret : le filet se déploie au survol */
+.link-underline {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.35rem;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(1);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease);
+}
+
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(0);
+  transform-origin: right;
+}
+
+/* --------------------------------------------------------------------------
+   2. BOUTONS-ICÔNES (recherche, compte, panier, menu)
+   -------------------------------------------------------------------------- */
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: inherit;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.icon-btn:hover {
+  opacity: 0.55;
+}
+
+.icon-btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Pastille du panier — masquée tant que le panier est vide */
+.icon-btn__count {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.15rem;
+  font-size: 0.625rem;
+  font-weight: var(--fw-regular);
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.icon-btn__count[data-count="0"] {
+  display: none;
+}
+
+/* Icône « menu » : deux traits qui se croisent à l'ouverture */
+.burger {
+  display: block;
+  position: relative;
+  width: 1.125rem;
+  height: 0.625rem;
+}
+
+.burger span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transition: transform var(--dur-base) var(--ease),
+              opacity var(--dur-fast) var(--ease);
+}
+
+.burger span:first-child { top: 0; }
+.burger span:last-child  { bottom: 0; }
+
+[aria-expanded="true"] .burger span:first-child {
+  transform: translateY(0.3125rem) rotate(45deg);
+}
+
+[aria-expanded="true"] .burger span:last-child {
+  transform: translateY(-0.3125rem) rotate(-45deg);
+}
+
+/* --------------------------------------------------------------------------
+   3. MÉDIAS
+   Toutes les images vivent dans un `.media` : ratio fixe (zéro saut de mise en
+   page), fond gris pendant le chargement, zoom lent au survol du parent.
+   -------------------------------------------------------------------------- */
+.media {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-placeholder);
+  aspect-ratio: var(--media-ratio, 3 / 4);
+}
+
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Fondu à l'arrivée de l'image + zoom au survol, sur la même transition */
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity var(--dur-slow) var(--ease),
+              transform var(--dur-image) var(--ease);
+}
+
+/* Classe posée par le JS une fois l'image décodée */
+.media img.is-loaded {
+  opacity: 1;
+}
+
+/* Si l'URL distante échoue, on garde le bloc gris : ça reste volontaire */
+.media.is-error img {
+  opacity: 0;
+}
+
+/* Zoom au survol — déclenché depuis le conteneur cliquable */
+.media-zoom:hover .media img,
+.media-zoom:focus-visible .media img {
+  transform: scale(var(--zoom-hover));
+}
+
+/* Voile léger pour le texte blanc posé sur une image */
+.media--veiled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--c-veil-strong) 0%,
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. CARTE PRODUIT
+   Image, nom, prix. Rien d'autre — le produit parle seul.
+   -------------------------------------------------------------------------- */
+.product {
+  display: block;
+}
+
+.product .media {
+  --media-ratio: var(--ratio-product);
+  margin-bottom: var(--space-sm);
+}
+
+.product__name {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-light);
+  letter-spacing: 0.06em;
+  line-height: var(--lh-snug);
+  text-transform: none;
+}
+
+.product__price {
+  margin-top: var(--space-2xs);
+  color: var(--c-ink-soft);
+  font-size: var(--fs-small);
+  letter-spacing: 0.04em;
+}
+
+/* --------------------------------------------------------------------------
+   5. FORMULAIRE (newsletter)
+   Champ sans cadre, simple filet inférieur.
+   -------------------------------------------------------------------------- */
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 22rem;
+  border-bottom: 1px solid var(--c-line);
+  transition: border-color var(--dur-base) var(--ease);
+}
+
+.field:focus-within {
+  border-color: var(--c-ink);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.65rem 0;
+  font-size: var(--fs-small);
+  letter-spacing: 0.04em;
+}
+
+.field input::placeholder {
+  color: var(--c-ink-faint);
+}
+
+.field input:focus {
+  outline: none;
+}
+
+.field__submit {
+  padding: 0.5rem;
+  color: var(--c-ink-soft);
+  transition: color var(--dur-fast) var(--ease),
+              transform var(--dur-base) var(--ease);
+}
+
+.field__submit:hover {
+  color: var(--c-ink);
+  transform: translateX(2px);
+}
+
+.field__submit svg {
+  width: 1.125rem;
+  height: 0.75rem;
+}
+
+/* Message de retour (succès / erreur) */
+.field__msg {
+  min-height: 1.25rem;
+  margin-top: var(--space-xs);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+}
+
+.field__msg[data-state="error"] { color: var(--c-ink); }
+.field__msg[data-state="ok"]    { color: var(--c-ink-soft); }
+
+.field.is-invalid {
+  border-color: var(--c-ink);
+}
+
+/* --------------------------------------------------------------------------
+   6. APPARITION AU SCROLL
+   L'élément monte de quelques pixels en se révélant. Rien de plus.
+   Le décalage (--reveal-delay) est posé par assets/js/reveal.js.
+   -------------------------------------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition: opacity var(--dur-slow) var(--ease),
+              transform var(--dur-slow) var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Sans JavaScript (ou animations réduites), tout reste visible */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

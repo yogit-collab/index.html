@@ -1,0 +1,115 @@
+/* ==========================================================================
+   VARIABLES — Design tokens
+   --------------------------------------------------------------------------
+   C'EST ICI QUE L'ON PERSONNALISE LE SITE.
+   Modifier une valeur ci-dessous se répercute sur l'ensemble des pages :
+   couleurs, typographie, échelle d'espacement, durées d'animation.
+   ========================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------
+     1. COULEURS
+     Palette volontairement réduite : noir, blanc, gris, touche crème.
+     --------------------------------------------------------------- */
+  --c-white:        #ffffff;
+  --c-cream:        #f6f4f1;  /* fond alterné, très légèrement chaud */
+  --c-ink:          #111111;  /* texte principal / « noir » de la marque */
+  --c-ink-soft:     #6f6f6f;  /* texte secondaire, prix, légendes */
+  --c-ink-faint:    #9a9a9a;  /* micro-texte, placeholders */
+  --c-line:         #e6e4e1;  /* filets, bordures 1px */
+  --c-placeholder:  #ebe9e6;  /* fond des images pendant le chargement */
+
+  /* Voiles posés sur les images pour garantir la lisibilité du texte blanc */
+  --c-veil:         rgba(17, 17, 17, 0.12);
+  --c-veil-strong:  rgba(17, 17, 17, 0.42);
+
+  /* Couleur d'accent — laissée neutre par défaut.
+     Pour une marque plus chaude : #8a7358 (beige foncé) par exemple. */
+  --c-accent:       var(--c-ink);
+
+  /* ---------------------------------------------------------------
+     2. TYPOGRAPHIE
+     Pile système sans-serif : aucun webfont à charger (site instantané).
+     Pour utiliser Futura/Neue Haas, ajouter la police en tête de pile.
+     --------------------------------------------------------------- */
+  --font-sans: "Helvetica Neue", Helvetica, "Inter", "Segoe UI", Arial, sans-serif;
+
+  /* Tailles fluides : s'adaptent à la largeur d'écran sans media query */
+  --fs-hero:    clamp(2.5rem, 7.5vw, 6.5rem);
+  --fs-display: clamp(1.75rem, 4vw, 3.25rem);
+  --fs-title:   clamp(1.15rem, 2vw, 1.6rem);
+  --fs-body:    clamp(0.9375rem, 1vw, 1rem);
+  --fs-small:   0.8125rem;
+  --fs-micro:   0.6875rem;
+
+  /* Graisses : la finesse fait le luxe. On ne dépasse jamais 400. */
+  --fw-light:   300;
+  --fw-regular: 400;
+
+  /* Interlettrage : très ouvert sur les capitales, c'est la signature du style */
+  --ls-hero:  0.14em;
+  --ls-wide:  0.26em;
+  --ls-label: 0.32em;
+  --ls-body:  0.01em;
+
+  --lh-tight: 1.05;
+  --lh-snug:  1.3;
+  --lh-body:  1.7;
+
+  /* ---------------------------------------------------------------
+     3. ESPACEMENTS & GRILLE
+     --------------------------------------------------------------- */
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.875rem;
+  --space-md:  1.5rem;
+  --space-lg:  2.5rem;
+  --space-xl:  4rem;
+  --space-2xl: 6rem;
+
+  /* Respiration verticale entre les sections (le « whitespace ») */
+  --section-y: clamp(4.5rem, 10vw, 9rem);
+
+  /* Marge latérale de la page */
+  --gutter:    clamp(1.25rem, 4vw, 3.5rem);
+
+  /* Largeur maximale du contenu */
+  --maxw:      112rem;
+
+  /* Écarts de grille */
+  --grid-gap:      clamp(0.75rem, 1.6vw, 1.5rem);
+  --grid-gap-tight: 2px;   /* grille catégories, façon « bord à bord » */
+
+  /* ---------------------------------------------------------------
+     4. MOUVEMENT
+     Transitions douces (300–500 ms), jamais d'effet brusque.
+     --------------------------------------------------------------- */
+  --dur-fast:  180ms;
+  --dur-base:  320ms;
+  --dur-slow:  500ms;
+  --dur-image: 700ms;   /* zoom au survol : lent = luxueux */
+  --ease:      cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --zoom-hover: 1.045;  /* amplitude du zoom image au survol */
+
+  /* ---------------------------------------------------------------
+     5. STRUCTURE
+     --------------------------------------------------------------- */
+  --header-h:  4.5rem;
+  --border:    1px solid var(--c-line);
+
+  --z-panel:   90;   /* menu mobile : sous le header, dont le bouton reste actif */
+  --z-header:  100;
+  --z-overlay: 200;  /* recherche plein écran : au-dessus de tout */
+
+  /* Ratios d'images */
+  --ratio-category:  3 / 4;
+  --ratio-product:   3 / 4;
+  --ratio-editorial: 4 / 5;
+}
+
+@media (min-width: 48em) {
+  :root {
+    --header-h: 5.25rem;
+  }
+}
