@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assiette — Cuisine marocaine faite maison · Hay Riad, Rabat</title>
+<meta name="description" content="Assiette, table de quartier à Hay Riad, Rabat. Tajines mijotés, couscous du vendredi, pain maison. Ouvert tous les jours, midi et soir.">
+<meta name="theme-color" content="#0B0B0C">
+<meta property="og:title" content="Assiette — Hay Riad, Rabat">
+<meta property="og:description" content="Une cuisine marocaine faite maison, à Hay Riad.">
+<meta property="og:type" content="restaurant.restaurant">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230B0B0C'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23E23A2E' stroke-width='2.5'/><circle cx='16' cy='16' r='3' fill='%23E8A33D'/></svg>">
+
+<style>
+/* ============================================================
+   ASSIETTE — Hay Riad, Rabat
+   Single-file site. No external assets, no build step.
+   Swap the photo placeholders (.ph) for real images — see
+   the "PHOTOS" note near the bottom of this stylesheet.
+   ============================================================ */
+
+:root{
+  --ink:#0B0B0C;
+  --ink-2:#131315;
+  --ink-3:#1B1B1E;
+  --line:rgba(255,255,255,.12);
+  --fg:#F7F5F2;
+  --fg-dim:rgba(247,245,242,.62);
+  --fg-faint:rgba(247,245,242,.38);
+  --red:#E23A2E;
+  --red-hot:#FF4436;
+  --saffron:#E8A33D;
+  --sans:"Helvetica Neue",Helvetica,Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --gutter:clamp(1.25rem,5vw,5.5rem);
+  --nav-h:88px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--fg);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- shared type ---------- */
+.kicker{
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--red);
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:0 0 1.75rem;
+}
+.kicker::before{
+  content:"";
+  width:44px;height:2px;
+  background:var(--red);
+  flex:none;
+}
+.kicker--dim{color:var(--fg-faint)}
+.kicker--dim::before{background:var(--fg-faint)}
+
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.025em;line-height:.98}
+h1{font-size:clamp(2.6rem,7.4vw,5.75rem)}
+h2{font-size:clamp(2.1rem,5.2vw,4rem)}
+h3{font-size:clamp(1.15rem,2vw,1.45rem);letter-spacing:-.015em;line-height:1.15}
+.hl{color:var(--red)}
+
+.lede{
+  font-size:clamp(1.02rem,1.35vw,1.2rem);
+  color:var(--fg-dim);
+  max-width:46ch;
+  margin:1.9rem 0 0;
+}
+
+.label{
+  font-family:var(--mono);
+  font-size:.68rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--fg-faint);
+}
+
+section{padding:clamp(5rem,11vw,9.5rem) var(--gutter)}
+.wrap{max-width:1320px;margin-inline:auto}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:.85rem;
+  padding:1.05rem 2rem;
+  border-radius:999px;
+  background:var(--red);
+  color:#fff;
+  font-weight:700;
+  font-size:1rem;
+  letter-spacing:-.01em;
+  transition:background .2s ease,transform .2s ease;
+  will-change:transform;
+}
+.btn:hover{background:var(--red-hot);transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn .arw{transition:transform .2s ease}
+.btn:hover .arw{transform:translateX(4px)}
+[dir="rtl"] .btn .arw{transform:scaleX(-1)}
+[dir="rtl"] .btn:hover .arw{transform:scaleX(-1) translateX(4px)}
+
+.btn--ghost{
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--fg);
+}
+.btn--ghost:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.3)}
+
+:where(a,button,input,select,textarea):focus-visible{
+  outline:2px solid var(--saffron);
+  outline-offset:3px;
+  border-radius:4px;
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:70;
+  height:var(--nav-h);
+  display:flex;align-items:center;
+  padding-inline:var(--gutter);
+  gap:2rem;
+  transition:background .3s ease,height .3s ease,border-color .3s ease;
+  border-bottom:1px solid transparent;
+}
+.nav.is-stuck{
+  background:rgba(11,11,12,.88);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom-color:var(--line);
+  height:70px;
+}
+
+.brand{display:flex;align-items:center;gap:.6rem;flex:none}
+.brand svg{width:26px;height:26px;flex:none}
+.brand span{
+  font-weight:800;
+  font-size:1.3rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+
+.nav-links{
+  display:flex;gap:2.5rem;
+  margin-inline-start:auto;
+}
+.nav-links a{
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--fg);
+  opacity:.85;
+  padding-block:.4rem;
+  position:relative;
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:var(--red);transform:scaleX(0);transform-origin:left;
+  transition:transform .25s ease;
+}
+[dir="rtl"] .nav-links a::after{transform-origin:right}
+.nav-links a:hover{opacity:1}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+/* language switcher */
+.lang{
+  display:flex;align-items:center;
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:3px;
+  margin-inline-start:2.25rem;
+  flex:none;
+}
+.lang button{
+  font-family:var(--mono);
+  font-size:.68rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  padding:.4rem .72rem;
+  border-radius:999px;
+  color:var(--fg-dim);
+  transition:color .2s ease,background .2s ease;
+}
+.lang button:hover{color:var(--fg)}
+.lang button[aria-pressed="true"]{background:var(--red);color:#fff}
+
+.nav-cta{margin-inline-start:1.25rem;padding:.72rem 1.5rem;font-size:.92rem;flex:none}
+
+.burger{display:none;margin-inline-start:auto;width:44px;height:44px;align-items:center;justify-content:center;flex:none}
+.burger i{display:block;position:relative;width:22px;height:2px;background:var(--fg);transition:background .2s}
+.burger i::before,.burger i::after{
+  content:"";position:absolute;left:0;width:22px;height:2px;background:var(--fg);
+  transition:transform .28s ease;
+}
+.burger i::before{top:-7px}
+.burger i::after{top:7px}
+.nav.is-open .burger i{background:transparent}
+.nav.is-open .burger i::before{transform:translateY(7px) rotate(45deg)}
+.nav.is-open .burger i::after{transform:translateY(-7px) rotate(-45deg)}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;
+  min-height:100svh;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:calc(var(--nav-h) + 3rem) var(--gutter) clamp(2rem,4vw,3.25rem);
+  overflow:hidden;
+  isolation:isolate;
+}
+
+/* Warm dining-room light, built in CSS (stands in for the hero photo). */
+.hero-bg{position:absolute;inset:0;z-index:-3;background:#0A0A0B}
+.hero-bg::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(52% 40% at 76% 24%, rgba(232,163,61,.46), transparent 64%),
+    radial-gradient(38% 46% at 92% 62%, rgba(232,163,61,.20), transparent 66%),
+    radial-gradient(42% 34% at 22% 8%,  rgba(226,58,46,.26),  transparent 66%),
+    radial-gradient(70% 60% at 50% 108%,rgba(226,58,46,.22),  transparent 60%),
+    linear-gradient(180deg,#161314 0%,#0C0B0C 52%,#0A0A0B 100%);
+}
+/* zellige tile lattice */
+.hero-bg::after{
+  content:"";position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.5' stroke-width='1'%3E%3Cpath d='M36 4 43.5 21 60.5 13.5 53 30.5 70 38 53 45.5 60.5 62.5 43.5 55 36 72 28.5 55 11.5 62.5 19 45.5 2 38 19 30.5 11.5 13.5 28.5 21Z'/%3E%3C/g%3E%3C/svg%3E");
+  opacity:.05;
+}
+/* film grain + vignette */
+.hero-grain{
+  position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  opacity:.28;mix-blend-mode:overlay;
+}
+.hero-vignette{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(6,6,7,.94) 0%,rgba(6,6,7,.62) 40%,rgba(6,6,7,.12) 72%,rgba(6,6,7,.55) 100%),
+    linear-gradient(180deg,rgba(6,6,7,.85) 0%,transparent 32%,transparent 55%,rgba(6,6,7,.9) 100%);
+}
+/* ghost wordmark, like a lit sign behind the room */
+.hero-sign{
+  position:absolute;z-index:-1;pointer-events:none;user-select:none;
+  top:16%;inset-inline-end:-6%;
+  font-weight:800;letter-spacing:.02em;line-height:.8;
+  font-size:clamp(7rem,20vw,20rem);
+  color:transparent;
+  -webkit-text-stroke:2px rgba(255,255,255,.055);
+  text-shadow:0 0 90px rgba(232,163,61,.10);
+}
+
+.hero-inner{position:relative;max-width:1320px;margin-inline:auto;width:100%}
+.hero h1{max-width:15ch;text-wrap:balance}
+.hero .lede{max-width:52ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:1rem;margin-top:2.75rem}
+
+/* stats rail */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(1.5rem,4vw,4rem);
+  margin-top:clamp(2.5rem,5vw,4.25rem);
+  padding-top:1.6rem;
+  border-top:1px solid var(--line);
+  max-width:1320px;
+  margin-inline:auto;
+  width:100%;
+  position:relative;
+}
+.stat b{
+  display:block;
+  font-size:clamp(1.9rem,4.2vw,3rem);
+  font-weight:800;
+  letter-spacing:-.03em;
+  line-height:1;
+  color:var(--red);
+}
+.stat span{display:block;margin-top:.6rem;font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-faint)}
+
+/* ============================================================
+   MARQUEE
+   ============================================================ */
+.marquee{
+  border-block:1px solid var(--line);
+  background:var(--ink-2);
+  overflow:hidden;
+  padding:1.15rem 0;
+  display:flex;
+  gap:0;
+  white-space:nowrap;
+}
+.marquee-track{
+  display:flex;flex:none;gap:2.5rem;padding-inline-end:2.5rem;
+  animation:slide 34s linear infinite;
+  font-family:var(--mono);font-size:.78rem;letter-spacing:.26em;text-transform:uppercase;color:var(--fg-dim);
+}
+.marquee-track em{color:var(--red);font-style:normal}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+[dir="rtl"] .marquee-track{animation-direction:reverse}
+@media (prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+
+/* ============================================================
+   STORY
+   ============================================================ */
+.story-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(2.5rem,6vw,6rem);
+  align-items:center;
+}
+.story-copy p{color:var(--fg-dim);max-width:52ch}
+.story-copy p + p{margin-top:1.25rem}
+.sig{
+  margin-top:2.5rem;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--fg-faint);
+}
+
+/* ============================================================
+   MENU
+   ============================================================ */
+.menu-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  gap:2rem;flex-wrap:wrap;margin-bottom:clamp(2.5rem,5vw,3.75rem);
+}
+.tabs{display:flex;flex-wrap:wrap;gap:.6rem}
+.tab{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+  padding:.7rem 1.25rem;border-radius:999px;
+  border:1px solid var(--line);color:var(--fg-dim);
+  transition:all .2s ease;
+}
+.tab:hover{color:var(--fg);border-color:rgba(255,255,255,.32)}
+.tab[aria-selected="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
+
+.menu-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 clamp(2.5rem,6vw,5rem);
+}
+.item{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:.35rem 1.25rem;
+  padding:1.45rem 0;
+  border-top:1px solid var(--line);
+  align-items:baseline;
+}
+.item:hover .item-name{color:var(--red)}
+.item-name{font-weight:700;font-size:1.06rem;letter-spacing:-.01em;transition:color .2s ease}
+.item-price{
+  font-family:var(--mono);font-size:.92rem;color:var(--saffron);white-space:nowrap;
+}
+.item-desc{grid-column:1/-1;color:var(--fg-faint);font-size:.94rem;line-height:1.5;max-width:48ch}
+.item-tag{
+  display:inline-block;margin-inline-start:.6rem;vertical-align:middle;
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--red);border:1px solid rgba(226,58,46,.45);border-radius:999px;padding:.18rem .5rem;
+}
+.menu-note{
+  margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--line);
+  color:var(--fg-faint);font-size:.9rem;
+}
+
+/* ============================================================
+   SIGNATURES
+   ============================================================ */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(1.25rem,2.5vw,2rem);
+  margin-top:clamp(2.5rem,5vw,3.5rem);
+}
+.card{
+  background:var(--ink-2);
+  border:1px solid var(--line);
+  border-radius:20px;
+  overflow:hidden;
+  transition:border-color .25s ease,transform .25s ease;
+}
+.card:hover{border-color:rgba(226,58,46,.5);transform:translateY(-4px)}
+.card .ph{aspect-ratio:4/3}
+.card-body{padding:1.6rem 1.6rem 1.9rem}
+.card-body h3{margin-bottom:.7rem}
+.card-body p{margin:0;color:var(--fg-faint);font-size:.94rem}
+.card-body .item-price{display:block;margin-top:1.1rem}
+
+/* ============================================================
+   GALLERY
+   ============================================================ */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-auto-rows:minmax(150px,auto);
+  gap:clamp(.6rem,1.2vw,1rem);
+  margin-top:clamp(2.5rem,5vw,3.5rem);
+}
+.gallery .ph{border-radius:14px;height:100%;min-height:150px}
+.gallery .ph:nth-child(1){grid-column:span 2;grid-row:span 2}
+.gallery .ph:nth-child(4){grid-column:span 2}
+
+/* PHOTOS — .ph blocks are CSS stand-ins for photography.
+   To use real images, replace <div class="ph ..."></div> with
+   <img src="images/your-photo.jpg" alt="…"> and give it the same
+   border-radius / aspect-ratio. Nothing else needs to change. */
+.ph{
+  position:relative;overflow:hidden;background:var(--ink-3);
+  display:grid;place-items:center;
+}
+.ph::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(60% 55% at 30% 25%, rgba(232,163,61,.30), transparent 65%),
+    radial-gradient(65% 60% at 78% 82%, rgba(226,58,46,.26), transparent 65%),
+    linear-gradient(150deg,#22201F,#131213 70%);
+}
+.ph::after{
+  content:"";position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.5' stroke-width='1'%3E%3Cpath d='M36 4 43.5 21 60.5 13.5 53 30.5 70 38 53 45.5 60.5 62.5 43.5 55 36 72 28.5 55 11.5 62.5 19 45.5 2 38 19 30.5 11.5 13.5 28.5 21Z'/%3E%3C/g%3E%3C/svg%3E");
+  opacity:.07;
+}
+.ph i{
+  position:relative;z-index:1;
+  font-family:var(--mono);font-style:normal;
+  font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;
+  color:rgba(255,255,255,.34);
+  text-align:center;padding:.75rem;
+}
+/* drop-in replacement for a .ph block: <img class="ph-img" src="…" alt="…"> */
+.ph-img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.gallery .ph-img{border-radius:14px;min-height:150px}
+.card .ph-img{aspect-ratio:4/3}
+
+/* ============================================================
+   VISIT (address / hours / booking)
+   ============================================================ */
+.visit{background:var(--ink-2);border-top:1px solid var(--line)}
+.visit-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:clamp(2.5rem,6vw,5.5rem);
+  align-items:start;
+}
+.info-block{padding:1.6rem 0;border-top:1px solid var(--line)}
+.info-block:first-of-type{border-top:0;padding-top:0}
+.info-block .label{display:block;margin-bottom:.7rem}
+.info-block p{margin:0;font-size:1.05rem;line-height:1.55}
+.info-block a:hover{color:var(--red)}
+.info-block .muted{color:var(--fg-faint);font-size:.94rem;margin-top:.35rem}
+
+.map{
+  margin-top:2rem;border-radius:18px;overflow:hidden;
+  border:1px solid var(--line);aspect-ratio:16/10;
+}
+.map .ph{height:100%}
+
+/* form */
+.form-card{
+  background:var(--ink);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:clamp(1.75rem,3.5vw,2.75rem);
+}
+.form-card h3{margin-bottom:.6rem}
+.form-card > p{margin:0 0 2rem;color:var(--fg-faint);font-size:.95rem}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.field{margin-bottom:1rem;display:flex;flex-direction:column;gap:.5rem}
+.field label{font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-faint)}
+.field input,.field select,.field textarea{
+  width:100%;
+  background:var(--ink-3);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:.9rem 1rem;
+  color:var(--fg);
+  font-family:inherit;font-size:1rem;
+  transition:border-color .2s ease,background .2s ease;
+}
+.field textarea{resize:vertical;min-height:96px}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--red);background:#191819;outline:none;
+}
+.field input::placeholder,.field textarea::placeholder{color:rgba(247,245,242,.28)}
+.field select{appearance:none;cursor:pointer}
+.field select option{background:var(--ink-3);color:var(--fg)}
+.form-card .btn{width:100%;justify-content:center;margin-top:.75rem}
+.form-hint{margin:1rem 0 0;font-size:.82rem;color:var(--fg-faint);text-align:center}
+.err{color:var(--red);font-size:.8rem;font-family:var(--mono);letter-spacing:.05em;min-height:0}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{
+  padding:clamp(3.5rem,7vw,5rem) var(--gutter) 2.5rem;
+  border-top:1px solid var(--line);
+}
+.foot-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:2.5rem;flex-wrap:wrap;
+}
+.foot-links{display:flex;gap:2rem;flex-wrap:wrap}
+.foot-links a{font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-dim)}
+.foot-links a:hover{color:var(--red)}
+.foot-bottom{
+  margin-top:3rem;padding-top:1.75rem;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-faint);
+}
+
+/* ============================================================
+   REVEAL ON SCROLL
+   ============================================================ */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+/* ============================================================
+   ARABIC / RTL
+   ============================================================ */
+[lang="ar"] body,[lang="ar"] .lede,[lang="ar"] p{line-height:1.85}
+[lang="ar"] h1,[lang="ar"] h2,[lang="ar"] h3{letter-spacing:0;line-height:1.25}
+[lang="ar"] .brand span{letter-spacing:.05em}
+[dir="rtl"] .hero-sign{transform:scaleX(1)}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1040px){
+  .nav-links,.nav-cta{display:none}
+  .burger{display:flex}
+  .lang{margin-inline-start:auto}
+  .nav.is-open{
+    height:auto;flex-wrap:wrap;padding-bottom:1.75rem;
+    background:rgba(11,11,12,.97);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom-color:var(--line);
+  }
+  .nav.is-open .nav-links{
+    display:flex;flex-direction:column;gap:1.4rem;
+    width:100%;order:9;margin:1.25rem 0 0;
+  }
+  .nav.is-open .nav-links a{font-size:.85rem}
+  .nav.is-open .nav-cta{display:inline-flex;order:10;margin:1.25rem 0 0}
+  .story-grid,.visit-grid{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .gallery .ph:nth-child(1),.gallery .ph:nth-child(4){grid-column:span 2}
+  .gallery .ph:nth-child(1){grid-row:auto;aspect-ratio:16/9}
+}
+@media (max-width:760px){
+  body{font-size:16px}
+  .menu-list{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr;gap:1.5rem}
+  .stat{display:flex;align-items:baseline;gap:1rem}
+  .stat span{margin-top:0}
+  .field-row{grid-template-columns:1fr}
+  .hero{min-height:auto;padding-top:calc(var(--nav-h) + 5rem)}
+  .hero-sign{opacity:.7}
+  .menu-head{align-items:flex-start}
+}
+
+/* ============================================================
+   PRINT (a plain menu, for the pass)
+   ============================================================ */
+@media print{
+  .nav,.hero,.marquee,.gallery,.form-card,.map,footer,.btn{display:none!important}
+  body{background:#fff;color:#000}
+  .kicker,.item-price{color:#000}
+  .item{break-inside:avoid}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ========================= NAV ========================= -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Assiette — accueil">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="14.2" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+      <circle cx="16" cy="16" r="9" fill="none" stroke="#E23A2E" stroke-width="2.6"/>
+      <circle cx="16" cy="16" r="3" fill="#E8A33D"/>
+    </svg>
+    <span>Assiette</span>
+  </a>
+
+  <nav class="nav-links" id="navLinks">
+    <a href="#menu"       data-i18n="nav.menu">Menu</a>
+    <a href="#histoire"   data-i18n="nav.story">Notre histoire</a>
+    <a href="#salle"      data-i18n="nav.room">En salle</a>
+    <a href="#adresse"    data-i18n="nav.address">Nos adresses</a>
+  </nav>
+
+  <div class="lang" role="group" aria-label="Langue / Language / اللغة">
+    <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-lang="ar" aria-pressed="false">AR</button>
+  </div>
+
+  <a class="btn nav-cta" href="#reserver" data-i18n="nav.reserve">Réserver</a>
+
+  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><i></i></button>
+</header>
+
+<!-- ========================= HERO ========================= -->
+<main id="top">
+<section class="hero">
+  <div class="hero-bg"    aria-hidden="true"></div>
+  <div class="hero-grain" aria-hidden="true"></div>
+  <div class="hero-vignette" aria-hidden="true"></div>
+  <div class="hero-sign"  aria-hidden="true">ASSIETTE</div>
+
+  <div class="hero-inner">
+    <p class="kicker" data-i18n="hero.kicker">Hay Riad · Rabat</p>
+    <h1 data-i18n-html="hero.title">Une cuisine marocaine <span class="hl">faite maison.</span></h1>
+    <p class="lede" data-i18n="hero.lede">Assiette est une table de quartier à Hay Riad : les légumes viennent du marché le matin, les tajines mijotent à feu doux toute la journée, le pain sort du four toutes les heures. Rien de compliqué — tout est frais.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#menu"><span data-i18n="hero.cta1">Voir le menu</span> <span class="arw" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="#reserver" data-i18n="hero.cta2">Réserver une table</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>2018</b><span data-i18n="stat.1">Ouvert à Hay Riad</span></div>
+    <div class="stat"><b>60</b><span data-i18n="stat.2">Couverts en salle</span></div>
+    <div class="stat"><b>100%</b><span data-i18n="stat.3">Produits du marché</span></div>
+  </div>
+</section>
+
+<!-- ========================= MARQUEE ========================= -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="mq1"></div>
+  <div class="marquee-track" id="mq2"></div>
+</div>
+
+<!-- ========================= STORY ========================= -->
+<section id="histoire">
+  <div class="wrap story-grid">
+    <div class="story-copy rv">
+      <p class="kicker" data-i18n="story.kicker">Notre histoire</p>
+      <h2 data-i18n-html="story.title">Une table de quartier, <span class="hl">ouverte tous les jours.</span></h2>
+      <p style="margin-top:2rem" data-i18n="story.p1">Assiette a ouvert en 2018 dans une petite rue de Hay Riad, avec six tables et une seule idée : servir à Rabat ce qu'on sert chez nous le dimanche. Le tajine mijote depuis le matin, la semoule est roulée à la main, la chermoula est pilée au mortier.</p>
+      <p data-i18n="story.p2">Nous achetons au marché central presque tous les jours : c'est pour ça que la carte bouge un peu selon la saison. Le poisson arrive de Casablanca le mardi et le vendredi, le poulet est beldi, le pain est cuit sur place. Le reste, c'est du temps et de la patience.</p>
+      <p class="sig" data-i18n="story.sig">Fatima &amp; Youssef — en cuisine depuis le premier jour</p>
+    </div>
+    <div class="rv">
+      <div class="ph" style="aspect-ratio:4/5;border-radius:20px"><i data-i18n="ph.kitchen">Photo — la cuisine, 11h du matin</i></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= MENU ========================= -->
+<section id="menu" style="background:var(--ink-2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="menu-head rv">
+      <div>
+        <p class="kicker" data-i18n="menu.kicker">La carte</p>
+        <h2 data-i18n-html="menu.title">Ce qu'on sert <span class="hl">aujourd'hui.</span></h2>
+      </div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Catégories"></div>
+    </div>
+
+    <div class="menu-list" id="menuList" role="tabpanel"></div>
+
+    <p class="menu-note rv" data-i18n="menu.note">Prix en dirhams, service compris. La carte suit le marché : certains plats changent selon l'arrivage. Options végétariennes signalées — dites-nous pour toute allergie.</p>
+  </div>
+</section>
+
+<!-- ========================= SIGNATURES ========================= -->
+<section id="signatures">
+  <div class="wrap">
+    <div class="rv">
+      <p class="kicker" data-i18n="sig.kicker">Les incontournables</p>
+      <h2 data-i18n-html="sig.title">Trois plats qu'on ne <span class="hl">retire jamais.</span></h2>
+    </div>
+    <div class="cards">
+      <article class="card rv">
+        <div class="ph"><i data-i18n="ph.d1">Photo — tajine de poulet beldi</i></div>
+        <div class="card-body">
+          <h3 data-i18n="sig.1.name">Tajine de poulet beldi</h3>
+          <p data-i18n="sig.1.desc">Citron confit maison, olives violettes de Meknès, safran de Taliouine. Trois heures à feu doux, servi bouillant dans le plat.</p>
+          <span class="item-price" data-price="110">110 DH</span>
+        </div>
+      </article>
+      <article class="card rv">
+        <div class="ph"><i data-i18n="ph.d2">Photo — couscous du vendredi</i></div>
+        <div class="card-body">
+          <h3 data-i18n="sig.2.name">Couscous du vendredi</h3>
+          <p data-i18n="sig.2.desc">Semoule roulée à la main, sept légumes, bouillon de la veille. Le vendredi seulement, à partir de midi — et jusqu'à épuisement.</p>
+          <span class="item-price" data-price="120">120 DH</span>
+        </div>
+      </article>
+      <article class="card rv">
+        <div class="ph"><i data-i18n="ph.d3">Photo — pastilla au lait</i></div>
+        <div class="card-body">
+          <h3 data-i18n="sig.3.name">Pastilla au lait</h3>
+          <p data-i18n="sig.3.desc">Feuilles de brick croustillantes, crème d'amande à la fleur d'oranger, amandes grillées. Montée au moment de servir.</p>
+          <span class="item-price" data-price="55">55 DH</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= GALLERY ========================= -->
+<section id="salle" style="background:var(--ink-2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="rv">
+      <p class="kicker kicker--dim" data-i18n="room.kicker">En salle</p>
+      <h2 data-i18n-html="room.title">Vingt tables, <span class="hl">une terrasse.</span></h2>
+      <p class="lede" data-i18n="room.lede">Zellige au mur, nappes en lin, la terrasse ouverte d'avril à octobre. On accueille les groupes jusqu'à 20 personnes — prévenez-nous la veille.</p>
+    </div>
+    <div class="gallery rv">
+      <div class="ph"><i data-i18n="ph.g1">Photo — la salle au coucher du soleil</i></div>
+      <div class="ph"><i data-i18n="ph.g2">Photo — la terrasse</i></div>
+      <div class="ph"><i data-i18n="ph.g3">Photo — le pain du four</i></div>
+      <div class="ph"><i data-i18n="ph.g4">Photo — thé à la menthe</i></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= VISIT ========================= -->
+<section class="visit" id="adresse">
+  <div class="wrap visit-grid">
+
+    <div class="rv">
+      <p class="kicker" data-i18n="visit.kicker">Nos adresses</p>
+      <h2 style="margin-bottom:2.75rem" data-i18n-html="visit.title">On vous attend à <span class="hl">Hay Riad.</span></h2>
+
+      <div class="info-block">
+        <span class="label" data-i18n="visit.addr.label">Adresse</span>
+        <p><a href="https://maps.google.com/?q=Hay+Riad+Rabat+Maroc" target="_blank" rel="noopener" data-i18n-html="visit.addr">Avenue Annakhil, Hay Riad<br>10100 Rabat, Maroc</a></p>
+        <p class="muted" data-i18n="visit.addr.note">À deux pas du Mega Mall. Parking dans la rue.</p>
+      </div>
+
+      <div class="info-block">
+        <span class="label" data-i18n="visit.hours.label">Horaires</span>
+        <p data-i18n-html="visit.hours.1">Tous les jours · <bdi dir="ltr">12h00 – 15h30</bdi></p>
+        <p data-i18n-html="visit.hours.2">Dîner · <bdi dir="ltr">19h00 – 23h30</bdi></p>
+        <p class="muted" data-i18n-html="visit.hours.3">Vendredi : couscous à partir de <bdi dir="ltr">12h00</bdi>, jusqu'à épuisement.</p>
+      </div>
+
+      <div class="info-block">
+        <span class="label" data-i18n="visit.contact.label">Contact</span>
+        <p><a href="tel:+212537000000"><bdi dir="ltr">+212 5 37 00 00 00</bdi></a></p>
+        <p><a href="mailto:bonjour@assiette.ma"><bdi dir="ltr">bonjour@assiette.ma</bdi></a></p>
+        <p class="muted" data-i18n="visit.contact.note">Réservations par téléphone ou WhatsApp, de 10h à 22h.</p>
+      </div>
+
+      <div class="map">
+        <div class="ph"><i data-i18n="ph.map">Carte — Avenue Annakhil, Hay Riad, Rabat</i></div>
+      </div>
+    </div>
+
+    <!-- booking -->
+    <div class="form-card rv" id="reserver">
+      <h3 data-i18n="book.title">Réserver une table</h3>
+      <p data-i18n="book.sub">Remplissez le formulaire, on vous répond sur WhatsApp en quelques minutes pendant le service.</p>
+
+      <form id="bookForm" novalidate>
+        <div class="field">
+          <label for="f-name" data-i18n="book.name">Nom</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required data-i18n-ph="ph.name" placeholder="Youssef B.">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-phone" data-i18n="book.phone">Téléphone</label>
+            <input id="f-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" required placeholder="+212 6 00 00 00 00">
+          </div>
+          <div class="field">
+            <label for="f-guests" data-i18n="book.guests">Personnes</label>
+            <select id="f-guests" name="guests">
+              <option>1</option><option selected>2</option><option>3</option><option>4</option>
+              <option>5</option><option>6</option><option>7</option><option>8</option>
+              <option value="9+">9+</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-date" data-i18n="book.date">Date</label>
+            <input id="f-date" name="date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="f-time" data-i18n="book.time">Heure</label>
+            <input id="f-time" name="time" type="time" value="20:00" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-note" data-i18n-html="book.note">Un mot pour nous <span style="text-transform:none;letter-spacing:0">(optionnel)</span></label>
+          <textarea id="f-note" name="note" data-i18n-ph="ph.note" placeholder="Terrasse si possible, une allergie aux fruits à coque…"></textarea>
+        </div>
+
+        <p class="err" id="formErr" role="alert"></p>
+
+        <button class="btn" type="submit">
+          <span data-i18n="book.submit">Envoyer sur WhatsApp</span> <span class="arw" aria-hidden="true">→</span>
+        </button>
+        <p class="form-hint" data-i18n-html="book.hint">Ou appelez-nous directement au <bdi dir="ltr">+212 5 37 00 00 00</bdi>.</p>
+      </form>
+    </div>
+
+  </div>
+</section>
+</main>
+
+<!-- ========================= FOOTER ========================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <a class="brand" href="#top" aria-label="Assiette">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="14.2" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+            <circle cx="16" cy="16" r="9" fill="none" stroke="#E23A2E" stroke-width="2.6"/>
+            <circle cx="16" cy="16" r="3" fill="#E8A33D"/>
+          </svg>
+          <span>Assiette</span>
+        </a>
+        <p class="lede" style="margin-top:1.25rem;font-size:1rem" data-i18n-html="foot.tag">Cuisine marocaine faite maison.<br>Avenue Annakhil, Hay Riad — Rabat.</p>
+      </div>
+      <nav class="foot-links" aria-label="Pied de page">
+        <a href="#menu"     data-i18n="nav.menu">Menu</a>
+        <a href="#histoire" data-i18n="nav.story">Notre histoire</a>
+        <a href="#adresse"  data-i18n="nav.address">Nos adresses</a>
+        <a href="#reserver" data-i18n="nav.reserve">Réserver</a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span data-i18n-html="foot.rights">© <span id="yr">2026</span> Assiette — Tous droits réservés</span>
+      <span data-i18n="foot.made">Fait à Rabat</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. CONTENT — menu is data, so the three languages stay in sync
+   ============================================================ */
+const CATS = [
+  {id:"entrees",  fr:"Entrées",  en:"Starters", ar:"المقبلات"},
+  {id:"plats",    fr:"Plats",    en:"Mains",    ar:"الأطباق"},
+  {id:"desserts", fr:"Desserts", en:"Desserts", ar:"الحلويات"},
+  {id:"boissons", fr:"Boissons", en:"Drinks",   ar:"المشروبات"}
+];
+
+const DISHES = [
+  // ---- entrées ----
+  {c:"entrees", p:45, veg:true,
+   fr:["Zaalouk","Aubergines fondantes, tomate confite, ail nouveau, cumin"],
+   en:["Zaalouk","Slow-cooked aubergine, confit tomato, new garlic, cumin"],
+   ar:["زعلوك","باذنجان مطهو ببطء، طماطم، ثوم طري، كمون"]},
+  {c:"entrees", p:45, veg:true,
+   fr:["Taktouka","Poivrons verts grillés, tomate, huile d'olive de Meknès"],
+   en:["Taktouka","Charred green peppers, tomato, Meknès olive oil"],
+   ar:["تكتوكة","فلفل أخضر مشوي، طماطم، زيت زيتون مكناسي"]},
+  {c:"entrees", p:60,
+   fr:["Briouates au fromage","Feuille de brick croustillante, chèvre frais, miel de thym"],
+   en:["Cheese briouates","Crisp warqa pastry, fresh goat's cheese, thyme honey"],
+   ar:["بريوات بالجبن","ورقة مقرمشة، جبن الماعز الطازج، عسل الزعتر"]},
+  {c:"entrees", p:40,
+   fr:["Harira maison","Tomate, lentilles, pois chiches, coriandre — servie avec dattes"],
+   en:["House harira","Tomato, lentils, chickpeas, coriander — served with dates"],
+   ar:["حريرة البيت","طماطم، عدس، حمص، كزبرة — تقدم مع التمر"]},
+  {c:"entrees", p:55, veg:true,
+   fr:["Salade Assiette","Grenade, betterave rôtie, orange, olives Meslala, menthe"],
+   en:["Assiette salad","Pomegranate, roast beetroot, orange, Meslala olives, mint"],
+   ar:["سلطة أسييت","رمان، شمندر مشوي، برتقال، زيتون مسلالة، نعناع"]},
+
+  // ---- plats ----
+  {c:"plats", p:110, star:true,
+   fr:["Tajine de poulet beldi","Citron confit maison, olives violettes, safran de Taliouine"],
+   en:["Beldi chicken tagine","House preserved lemon, violet olives, Taliouine saffron"],
+   ar:["طاجين الدجاج البلدي","ليمون مصبر، زيتون بنفسجي، زعفران تالوين"]},
+  {c:"plats", p:140,
+   fr:["Tajine d'agneau aux pruneaux","Amandes grillées, cannelle, miel — épaule cuite 4 heures"],
+   en:["Lamb & prune tagine","Toasted almonds, cinnamon, honey — shoulder cooked 4 hours"],
+   ar:["طاجين اللحم بالبرقوق","لوز محمص، قرفة، عسل — كتف مطهو أربع ساعات"]},
+  {c:"plats", p:95,
+   fr:["Kefta au four","Boulettes de bœuf, sauce tomate, œuf, cumin et pain maison"],
+   en:["Baked kefta","Beef meatballs, tomato sauce, egg, cumin, house bread"],
+   ar:["كفتة بالفرن","كرات لحم البقر، صلصة الطماطم، بيض، كمون وخبز البيت"]},
+  {c:"plats", p:160,
+   fr:["Poisson à la chermoula","Loup de mer entier, chermoula verte, légumes rôtis"],
+   en:["Chermoula fish","Whole sea bass, green chermoula, roast vegetables"],
+   ar:["سمك بالشرمولة","قاروص كامل، شرمولة خضراء، خضر مشوية"]},
+  {c:"plats", p:120, veg:false, star:true,
+   fr:["Couscous du vendredi","Sept légumes, semoule roulée main, bouillon de la veille"],
+   en:["Friday couscous","Seven vegetables, hand-rolled semolina, overnight broth"],
+   ar:["كسكس الجمعة","سبع خضر، سميد مفتول باليد، مرق من الليلة السابقة"]},
+  {c:"plats", p:130,
+   fr:["Rfissa","Poulet beldi, msemen effeuillé, lentilles, fenugrec — sur commande"],
+   en:["Rfissa","Beldi chicken, torn msemen, lentils, fenugreek — order ahead"],
+   ar:["رفيسة","دجاج بلدي، مسمن مقطع، عدس، حلبة — بالطلب المسبق"]},
+  {c:"plats", p:90, veg:true,
+   fr:["Tajine de légumes du marché","Ce que le marché donne le matin, cuit au feu doux"],
+   en:["Market vegetable tagine","Whatever the market gives that morning, cooked low and slow"],
+   ar:["طاجين خضر السوق","ما يوفره السوق صباحاً، مطهو على نار هادئة"]},
+
+  // ---- desserts ----
+  {c:"desserts", p:55, star:true,
+   fr:["Pastilla au lait","Feuilles croustillantes, crème d'amande, fleur d'oranger"],
+   en:["Milk pastilla","Crisp pastry leaves, almond cream, orange blossom"],
+   ar:["بسطيلة بالحليب","أوراق مقرمشة، كريمة اللوز، ماء الزهر"]},
+  {c:"desserts", p:40,
+   fr:["Sellou","Amandes, sésame grillé, miel — la recette de la maison"],
+   en:["Sellou","Almonds, toasted sesame, honey — the family recipe"],
+   ar:["سلو","لوز، سمسم محمص، عسل — وصفة العائلة"]},
+  {c:"desserts", p:35, veg:true,
+   fr:["Orange à la cannelle","Fleur d'oranger, cannelle, un peu de miel"],
+   en:["Cinnamon oranges","Orange blossom water, cinnamon, a little honey"],
+   ar:["برتقال بالقرفة","ماء الزهر، قرفة، قليل من العسل"]},
+  {c:"desserts", p:60,
+   fr:["Cheesecake dattes & argan","Dattes de Zagora, huile d'argan, fleur de sel"],
+   en:["Date & argan cheesecake","Zagora dates, argan oil, sea salt"],
+   ar:["تشيزكيك بالتمر والأركان","تمر زاكورة، زيت الأركان، ملح البحر"]},
+
+  // ---- boissons ----
+  {c:"boissons", p:25,
+   fr:["Thé à la menthe","Menthe nanaa, gunpowder, servi de haut"],
+   en:["Mint tea","Nanaa mint, gunpowder green tea, poured from high"],
+   ar:["أتاي بالنعناع","نعناع، شاي أخضر، يصب من علو"]},
+  {c:"boissons", p:35,
+   fr:["Jus d'avocat-amande","Avocat, lait, amandes, une pointe de cannelle"],
+   en:["Avocado & almond juice","Avocado, milk, almonds, a pinch of cinnamon"],
+   ar:["عصير الأفوكادو باللوز","أفوكادو، حليب، لوز، رشة قرفة"]},
+  {c:"boissons", p:20,
+   fr:["Café nous-nous","Moitié café, moitié lait — comme au café d'en bas"],
+   en:["Nous-nous coffee","Half coffee, half milk — like the café downstairs"],
+   ar:["قهوة نص نص","نصف قهوة ونصف حليب — كما في مقهى الحي"]},
+  {c:"boissons", p:30,
+   fr:["Citronnade menthe-verveine","Citrons de Berkane, pressés à la commande"],
+   en:["Mint & verbena lemonade","Berkane lemons, pressed to order"],
+   ar:["ليموناضة بالنعناع واللويزة","ليمون بركان، يعصر عند الطلب"]}
+];
+
+/* ============================================================
+   2. TRANSLATIONS
+   ============================================================ */
+const I18N = {
+fr:{
+ "nav.menu":"Menu","nav.story":"Notre histoire","nav.room":"En salle","nav.address":"Nos adresses","nav.reserve":"Réserver",
+ "hero.kicker":"Hay Riad · Rabat",
+ "hero.title":"Une cuisine marocaine <span class=\"hl\">faite maison.</span>",
+ "hero.lede":"Assiette est une table de quartier à Hay Riad : les légumes viennent du marché le matin, les tajines mijotent à feu doux toute la journée, le pain sort du four toutes les heures. Rien de compliqué — tout est frais.",
+ "hero.cta1":"Voir le menu","hero.cta2":"Réserver une table",
+ "stat.1":"Ouvert à Hay Riad","stat.2":"Couverts en salle","stat.3":"Produits du marché",
+ "marquee":["Tajines au feu doux","Pain cuit sur place","Couscous du vendredi","Thé à la menthe","Produits du marché central","Terrasse ouverte"],
+ "story.kicker":"Notre histoire",
+ "story.title":"Une table de quartier, <span class=\"hl\">ouverte tous les jours.</span>",
+ "story.p1":"Assiette a ouvert en 2018 dans une petite rue de Hay Riad, avec six tables et une seule idée : servir à Rabat ce qu'on sert chez nous le dimanche. Le tajine mijote depuis le matin, la semoule est roulée à la main, la chermoula est pilée au mortier.",
+ "story.p2":"Nous achetons au marché central presque tous les jours : c'est pour ça que la carte bouge un peu selon la saison. Le poisson arrive de Casablanca le mardi et le vendredi, le poulet est beldi, le pain est cuit sur place. Le reste, c'est du temps et de la patience.",
+ "story.sig":"Fatima & Youssef — en cuisine depuis le premier jour",
+ "menu.kicker":"La carte",
+ "menu.title":"Ce qu'on sert <span class=\"hl\">aujourd'hui.</span>",
+ "menu.note":"Prix en dirhams, service compris. La carte suit le marché : certains plats changent selon l'arrivage. Options végétariennes signalées — dites-nous pour toute allergie.",
+ "tag.veg":"Végé","tag.star":"Signature",
+ "sig.kicker":"Les incontournables",
+ "sig.title":"Trois plats qu'on ne <span class=\"hl\">retire jamais.</span>",
+ "sig.1.name":"Tajine de poulet beldi",
+ "sig.1.desc":"Citron confit maison, olives violettes de Meknès, safran de Taliouine. Trois heures à feu doux, servi bouillant dans le plat.",
+ "sig.2.name":"Couscous du vendredi",
+ "sig.2.desc":"Semoule roulée à la main, sept légumes, bouillon de la veille. Le vendredi seulement, à partir de midi — et jusqu'à épuisement.",
+ "sig.3.name":"Pastilla au lait",
+ "sig.3.desc":"Feuilles de brick croustillantes, crème d'amande à la fleur d'oranger, amandes grillées. Montée au moment de servir.",
+ "room.kicker":"En salle",
+ "room.title":"Vingt tables, <span class=\"hl\">une terrasse.</span>",
+ "room.lede":"Zellige au mur, nappes en lin, la terrasse ouverte d'avril à octobre. On accueille les groupes jusqu'à 20 personnes — prévenez-nous la veille.",
+ "visit.kicker":"Nos adresses",
+ "visit.title":"On vous attend à <span class=\"hl\">Hay Riad.</span>",
+ "visit.addr.label":"Adresse","visit.addr.note":"À deux pas du Mega Mall. Parking dans la rue.",
+ "visit.addr":"Avenue Annakhil, Hay Riad<br>10100 Rabat, Maroc",
+ "ph.name":"Youssef B.","ph.note":"Terrasse si possible, une allergie aux fruits à coque…",
+ "visit.hours.label":"Horaires",
+ "visit.hours.1":"Tous les jours · <bdi dir=\"ltr\">12h00 – 15h30</bdi>",
+ "visit.hours.2":"Dîner · <bdi dir=\"ltr\">19h00 – 23h30</bdi>",
+ "visit.hours.3":"Vendredi : couscous à partir de <bdi dir=\"ltr\">12h00</bdi>, jusqu'à épuisement.",
+ "visit.contact.label":"Contact","visit.contact.note":"Réservations par téléphone ou WhatsApp, de 10h à 22h.",
+ "book.title":"Réserver une table",
+ "book.sub":"Remplissez le formulaire, on vous répond sur WhatsApp en quelques minutes pendant le service.",
+ "book.name":"Nom","book.phone":"Téléphone","book.guests":"Personnes","book.date":"Date","book.time":"Heure",
+ "book.note":"Un mot pour nous <span style=\"text-transform:none;letter-spacing:0\">(optionnel)</span>",
+ "book.submit":"Envoyer sur WhatsApp",
+ "book.hint":"Ou appelez-nous directement au <bdi dir=\"ltr\">+212 5 37 00 00 00</bdi>.",
+ "book.err":"Merci de remplir le nom, le téléphone et la date.",
+ "book.msg":"Bonjour Assiette ! Je voudrais réserver une table.",
+ "book.f.name":"Nom","book.f.guests":"Personnes","book.f.date":"Date","book.f.time":"Heure","book.f.note":"Note",
+ "ph.kitchen":"Photo — la cuisine, 11h du matin",
+ "ph.d1":"Photo — tajine de poulet beldi","ph.d2":"Photo — couscous du vendredi","ph.d3":"Photo — pastilla au lait",
+ "ph.g1":"Photo — la salle au coucher du soleil","ph.g2":"Photo — la terrasse","ph.g3":"Photo — le pain du four","ph.g4":"Photo — thé à la menthe",
+ "ph.map":"Carte — Avenue Annakhil, Hay Riad, Rabat",
+ "foot.tag":"Cuisine marocaine faite maison.<br>Avenue Annakhil, Hay Riad — Rabat.",
+ "foot.rights":"© <span id=\"yr\"></span> Assiette — Tous droits réservés","foot.made":"Fait à Rabat"
+},
+en:{
+ "nav.menu":"Menu","nav.story":"Our story","nav.room":"The room","nav.address":"Find us","nav.reserve":"Book a table",
+ "hero.kicker":"Hay Riad · Rabat",
+ "hero.title":"Moroccan cooking, <span class=\"hl\">made by hand.</span>",
+ "hero.lede":"Assiette is a neighbourhood table in Hay Riad: vegetables come from the market each morning, tagines sit over a low flame all day, bread comes out of the oven every hour. Nothing complicated — everything fresh.",
+ "hero.cta1":"See the menu","hero.cta2":"Book a table",
+ "stat.1":"Open in Hay Riad","stat.2":"Seats inside","stat.3":"Market produce",
+ "marquee":["Slow-cooked tagines","Bread baked on site","Friday couscous","Mint tea","Central market produce","Terrace open"],
+ "story.kicker":"Our story",
+ "story.title":"A neighbourhood table, <span class=\"hl\">open every day.</span>",
+ "story.p1":"Assiette opened in 2018 on a small street in Hay Riad with six tables and one idea: serve Rabat what we serve at home on a Sunday. The tagine has been going since morning, the semolina is rolled by hand, the chermoula is pounded in a mortar.",
+ "story.p2":"We shop the central market almost every day, which is why the menu shifts a little with the season. Fish comes up from Casablanca on Tuesdays and Fridays, the chicken is beldi, the bread is baked here. The rest is time and patience.",
+ "story.sig":"Fatima & Youssef — in the kitchen since day one",
+ "menu.kicker":"The menu",
+ "menu.title":"What we're serving <span class=\"hl\">today.</span>",
+ "menu.note":"Prices in dirhams, service included. The menu follows the market, so some dishes change with the delivery. Vegetarian options marked — tell us about any allergy.",
+ "tag.veg":"Veg","tag.star":"Signature",
+ "sig.kicker":"The regulars' order",
+ "sig.title":"Three dishes we <span class=\"hl\">never take off.</span>",
+ "sig.1.name":"Beldi chicken tagine",
+ "sig.1.desc":"House preserved lemon, violet Meknès olives, Taliouine saffron. Three hours over a low flame, served still bubbling.",
+ "sig.2.name":"Friday couscous",
+ "sig.2.desc":"Hand-rolled semolina, seven vegetables, broth started the night before. Fridays only, from noon — until it runs out.",
+ "sig.3.name":"Milk pastilla",
+ "sig.3.desc":"Crisp warqa leaves, orange-blossom almond cream, toasted almonds. Assembled the moment you order it.",
+ "room.kicker":"The room",
+ "room.title":"Twenty tables, <span class=\"hl\">one terrace.</span>",
+ "room.lede":"Zellige on the walls, linen on the tables, terrace open April to October. We take groups up to 20 — just let us know the day before.",
+ "visit.kicker":"Find us",
+ "visit.title":"We'll be here in <span class=\"hl\">Hay Riad.</span>",
+ "visit.addr.label":"Address","visit.addr.note":"A minute from Mega Mall. Street parking.",
+ "visit.addr":"Avenue Annakhil, Hay Riad<br>10100 Rabat, Morocco",
+ "ph.name":"Youssef B.","ph.note":"Terrace if possible, one nut allergy…",
+ "visit.hours.label":"Hours",
+ "visit.hours.1":"Every day · <bdi dir=\"ltr\">12:00 – 15:30</bdi>",
+ "visit.hours.2":"Dinner · <bdi dir=\"ltr\">19:00 – 23:30</bdi>",
+ "visit.hours.3":"Friday: couscous from <bdi dir=\"ltr\">12:00</bdi>, until it's gone.",
+ "visit.contact.label":"Contact","visit.contact.note":"Bookings by phone or WhatsApp, 10:00 to 22:00.",
+ "book.title":"Book a table",
+ "book.sub":"Fill this in and we'll answer on WhatsApp within a few minutes during service.",
+ "book.name":"Name","book.phone":"Phone","book.guests":"Guests","book.date":"Date","book.time":"Time",
+ "book.note":"Anything we should know <span style=\"text-transform:none;letter-spacing:0\">(optional)</span>",
+ "book.submit":"Send on WhatsApp",
+ "book.hint":"Or just call us on <bdi dir=\"ltr\">+212 5 37 00 00 00</bdi>.",
+ "book.err":"Please fill in your name, phone and date.",
+ "book.msg":"Hello Assiette! I'd like to book a table.",
+ "book.f.name":"Name","book.f.guests":"Guests","book.f.date":"Date","book.f.time":"Time","book.f.note":"Note",
+ "ph.kitchen":"Photo — the kitchen at 11am",
+ "ph.d1":"Photo — beldi chicken tagine","ph.d2":"Photo — Friday couscous","ph.d3":"Photo — milk pastilla",
+ "ph.g1":"Photo — the room at sunset","ph.g2":"Photo — the terrace","ph.g3":"Photo — bread from the oven","ph.g4":"Photo — mint tea",
+ "ph.map":"Map — Avenue Annakhil, Hay Riad, Rabat",
+ "foot.tag":"Moroccan cooking, made by hand.<br>Avenue Annakhil, Hay Riad — Rabat.",
+ "foot.rights":"© <span id=\"yr\"></span> Assiette — All rights reserved","foot.made":"Made in Rabat"
+},
+ar:{
+ "nav.menu":"القائمة","nav.story":"قصتنا","nav.room":"القاعة","nav.address":"عنواننا","nav.reserve":"احجز طاولة",
+ "hero.kicker":"حي الرياض · الرباط",
+ "hero.title":"مطبخ مغربي <span class=\"hl\">بنكهة البيت.</span>",
+ "hero.lede":"أسييت مطعم الحي في حي الرياض: الخضر تأتي من السوق كل صباح، الطواجن تُطهى على نار هادئة طوال اليوم، والخبز يخرج من الفرن كل ساعة. لا تعقيد — كل شيء طازج.",
+ "hero.cta1":"تصفح القائمة","hero.cta2":"احجز طاولة",
+ "stat.1":"افتُتح في حي الرياض","stat.2":"مقعداً في القاعة","stat.3":"منتجات السوق",
+ "marquee":["طواجن على نار هادئة","خبز يُخبز في المحل","كسكس الجمعة","أتاي بالنعناع","منتجات السوق المركزي","تراس مفتوح"],
+ "story.kicker":"قصتنا",
+ "story.title":"مطعم الحي، <span class=\"hl\">مفتوح كل يوم.</span>",
+ "story.p1":"افتتح أسييت سنة 2018 في زقاق صغير بحي الرياض، بست طاولات وفكرة واحدة: أن نقدّم للرباط ما نقدّمه في بيوتنا يوم الأحد. الطاجين على النار منذ الصباح، السميد مفتول باليد، والشرمولة مدقوقة في الهاون.",
+ "story.p2":"نتسوق من السوق المركزي كل يوم تقريباً، ولهذا تتغير القائمة قليلاً مع الفصول. السمك يصل من الدار البيضاء يومي الثلاثاء والجمعة، الدجاج بلدي، والخبز يُخبز عندنا. والباقي وقت وصبر.",
+ "story.sig":"فاطمة ويوسف — في المطبخ منذ اليوم الأول",
+ "menu.kicker":"القائمة",
+ "menu.title":"ما نقدّمه <span class=\"hl\">اليوم.</span>",
+ "menu.note":"الأسعار بالدرهم، الخدمة مشمولة. القائمة تتبع السوق، لذا تتغير بعض الأطباق حسب الوارد. الأطباق النباتية مُشار إليها — أخبرونا بأي حساسية.",
+ "tag.veg":"نباتي","tag.star":"طبق مميز",
+ "sig.kicker":"الأطباق المفضلة",
+ "sig.title":"ثلاثة أطباق لا <span class=\"hl\">ترفع أبداً.</span>",
+ "sig.1.name":"طاجين الدجاج البلدي",
+ "sig.1.desc":"ليمون مصبّر في البيت، زيتون بنفسجي من مكناس، زعفران تالوين. ثلاث ساعات على نار هادئة، ويُقدّم ساخناً في طنجرته.",
+ "sig.2.name":"كسكس الجمعة",
+ "sig.2.desc":"سميد مفتول باليد، سبع خضر، ومرق من الليلة السابقة. يوم الجمعة فقط، من الزوال — وإلى أن ينفد.",
+ "sig.3.name":"بسطيلة بالحليب",
+ "sig.3.desc":"أوراق مقرمشة، كريمة اللوز بماء الزهر، ولوز محمص. تُركّب لحظة التقديم.",
+ "room.kicker":"القاعة",
+ "room.title":"عشرون طاولة، <span class=\"hl\">وتراس.</span>",
+ "room.lede":"زليج على الجدران، كتان على الطاولات، والتراس مفتوح من أبريل إلى أكتوبر. نستقبل المجموعات حتى 20 شخصاً — أخبرونا قبل يوم.",
+ "visit.kicker":"عنواننا",
+ "visit.title":"ننتظركم في <span class=\"hl\">حي الرياض.</span>",
+ "visit.addr.label":"العنوان","visit.addr.note":"على بعد خطوات من ميغا مول. وقوف السيارات في الشارع.",
+ "visit.addr":"شارع النخيل، حي الرياض<br>10100 الرباط، المغرب",
+ "ph.name":"يوسف ب.","ph.note":"التراس إن أمكن، حساسية من المكسرات…",
+ "visit.hours.label":"أوقات العمل",
+ "visit.hours.1":"كل يوم · <bdi dir=\"ltr\">12:00 – 15:30</bdi>",
+ "visit.hours.2":"العشاء · <bdi dir=\"ltr\">19:00 – 23:30</bdi>",
+ "visit.hours.3":"الجمعة: الكسكس ابتداءً من الزوال، إلى أن ينفد.",
+ "visit.contact.label":"للتواصل","visit.contact.note":"الحجز عبر الهاتف أو واتساب، من العاشرة صباحاً إلى العاشرة ليلاً.",
+ "book.title":"احجز طاولة",
+ "book.sub":"املأ الاستمارة وسنرد عليك على واتساب خلال دقائق أثناء الخدمة.",
+ "book.name":"الاسم","book.phone":"الهاتف","book.guests":"عدد الأشخاص","book.date":"التاريخ","book.time":"الساعة",
+ "book.note":"ملاحظة لنا <span style=\"text-transform:none;letter-spacing:0\">(اختياري)</span>",
+ "book.submit":"أرسل عبر واتساب",
+ "book.hint":"أو اتصل بنا مباشرة على <bdi dir=\"ltr\">+212 5 37 00 00 00</bdi>.",
+ "book.err":"يرجى إدخال الاسم والهاتف والتاريخ.",
+ "book.msg":"مرحباً أسييت! أود حجز طاولة.",
+ "book.f.name":"الاسم","book.f.guests":"عدد الأشخاص","book.f.date":"التاريخ","book.f.time":"الساعة","book.f.note":"ملاحظة",
+ "ph.kitchen":"صورة — المطبخ على الساعة 11 صباحاً",
+ "ph.d1":"صورة — طاجين الدجاج البلدي","ph.d2":"صورة — كسكس الجمعة","ph.d3":"صورة — بسطيلة بالحليب",
+ "ph.g1":"صورة — القاعة عند الغروب","ph.g2":"صورة — التراس","ph.g3":"صورة — خبز الفرن","ph.g4":"صورة — أتاي بالنعناع",
+ "ph.map":"خريطة — شارع النخيل، حي الرياض، الرباط",
+ "foot.tag":"مطبخ مغربي بنكهة البيت.<br>شارع النخيل، حي الرياض — الرباط.",
+ "foot.rights":"© <span id=\"yr\"></span> أسييت — جميع الحقوق محفوظة","foot.made":"صُنع في الرباط"
+}
+};
+
+/* ============================================================
+   3. LANGUAGE
+   ============================================================ */
+const WHATSAPP = "212600000000"; // <- replace with the restaurant's WhatsApp number
+const CURRENCY = {fr:"DH", en:"DH", ar:"د.م."};
+let lang = "fr";
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.prototype.slice.call((r||document).querySelectorAll(s));
+const t  = k => (I18N[lang] && I18N[lang][k]) || I18N.fr[k] || "";
+
+function applyLang(next){
+  lang = I18N[next] ? next : "fr";
+  const rtl = lang === "ar";
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir  = rtl ? "rtl" : "ltr";
+
+  $$("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  $$("[data-i18n-html]").forEach(el=>{ el.innerHTML = t(el.dataset.i18nHtml); });
+  $$("[data-price]").forEach(el=>{
+    el.innerHTML = `<bdi dir="ltr">${el.dataset.price} ${CURRENCY[lang]}</bdi>`;
+  });
+  $$("[data-i18n-ph]").forEach(el=>{ el.placeholder = t(el.dataset.i18nPh); });
+
+  $$(".lang button").forEach(b=>{
+    b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  });
+
+  const yr = $("#yr"); if(yr) yr.textContent = new Date().getFullYear();
+
+  buildMarquee();
+  buildTabs();
+  renderMenu(activeCat);
+
+  try{ localStorage.setItem("assiette:lang", lang); }catch(e){}
+}
+
+/* ============================================================
+   4. MARQUEE
+   ============================================================ */
+function buildMarquee(){
+  const words = I18N[lang].marquee;
+  const once  = words.map(w=>`<span>${w}</span><em>◆</em>`).join("");
+  // each track repeats the list so it always exceeds the viewport width —
+  // the two tracks then chase each other with no gap.
+  const html  = once + once;
+  ["#mq1","#mq2"].forEach(sel=>{ $(sel).innerHTML = html; });
+}
+
+/* ============================================================
+   5. MENU
+   ============================================================ */
+let activeCat = "entrees";
+
+function buildTabs(){
+  $("#tabs").innerHTML = CATS.map(c=>
+    `<button class="tab" role="tab" type="button" data-cat="${c.id}" aria-selected="${c.id===activeCat}">${c[lang]}</button>`
+  ).join("");
+}
+
+function renderMenu(cat){
+  activeCat = cat;
+  const list = DISHES.filter(d=>d.c===cat);
+  $("#menuList").innerHTML = list.map(d=>{
+    const [name,desc] = d[lang];
+    let tags = "";
+    if(d.star) tags += `<span class="item-tag">${t("tag.star")}</span>`;
+    if(d.veg)  tags += `<span class="item-tag">${t("tag.veg")}</span>`;
+    return `<div class="item">
+      <span class="item-name">${name}${tags}</span>
+      <span class="item-price"><bdi dir="ltr">${d.p} ${CURRENCY[lang]}</bdi></span>
+      <span class="item-desc">${desc}</span>
+    </div>`;
+  }).join("");
+  $$("#tabs .tab").forEach(b=> b.setAttribute("aria-selected", String(b.dataset.cat===cat)));
+}
+
+$("#tabs").addEventListener("click", e=>{
+  const b = e.target.closest(".tab");
+  if(b) renderMenu(b.dataset.cat);
+});
+
+/* ============================================================
+   6. NAV — sticky state + mobile drawer
+   ============================================================ */
+const nav = $("#nav");
+const onScroll = ()=> nav.classList.toggle("is-stuck", window.scrollY > 24);
+window.addEventListener("scroll", onScroll, {passive:true});
+onScroll();
+
+const burger = $("#burger");
+burger.addEventListener("click", ()=>{
+  const open = nav.classList.toggle("is-open");
+  burger.setAttribute("aria-expanded", String(open));
+});
+$$("#navLinks a, .nav-cta").forEach(a=>{
+  a.addEventListener("click", ()=>{
+    nav.classList.remove("is-open");
+    burger.setAttribute("aria-expanded","false");
+  });
+});
+
+$$(".lang button").forEach(b=>{
+  b.addEventListener("click", ()=> applyLang(b.dataset.lang));
+});
+
+/* ============================================================
+   7. BOOKING — composes a WhatsApp message, no backend needed
+   ============================================================ */
+const form = $("#bookForm");
+const dateInput = $("#f-date");
+const today = new Date();
+dateInput.min = today.toISOString().slice(0,10);
+dateInput.value = today.toISOString().slice(0,10);
+
+form.addEventListener("submit", e=>{
+  e.preventDefault();
+  const name  = $("#f-name").value.trim();
+  const phone = $("#f-phone").value.trim();
+  const date  = dateInput.value;
+  const time  = $("#f-time").value;
+  const guests= $("#f-guests").value;
+  const note  = $("#f-note").value.trim();
+  const err   = $("#formErr");
+
+  if(!name || !phone || !date){
+    err.textContent = t("book.err");
+    (!name ? $("#f-name") : !phone ? $("#f-phone") : dateInput).focus();
+    return;
+  }
+  err.textContent = "";
+
+  const lines = [
+    t("book.msg"),
+    `${t("book.f.name")}: ${name}`,
+    `${t("book.f.guests")}: ${guests}`,
+    `${t("book.f.date")}: ${date} — ${time}`,
+    `Tel: ${phone}`
+  ];
+  if(note) lines.push(`${t("book.f.note")}: ${note}`);
+
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+});
+
+/* ============================================================
+   8. REVEAL ON SCROLL
+   ============================================================ */
+if("IntersectionObserver" in window){
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  },{rootMargin:"0px 0px -12% 0px",threshold:.08});
+  $$(".rv").forEach((el,i)=>{
+    el.style.transitionDelay = (i % 3) * 90 + "ms";
+    io.observe(el);
+  });
+}else{
+  $$(".rv").forEach(el=>el.classList.add("in"));
+}
+
+/* ============================================================
+   9. BOOT
+   ============================================================ */
+let saved = null;
+try{ saved = localStorage.getItem("assiette:lang"); }catch(e){}
+applyLang(saved || "fr");
+
+})();
+</script>
+</body>
+</html>
