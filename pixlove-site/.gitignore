@@ -1,0 +1,45 @@
+# ---- Système ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ---- Éditeurs ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+
+# ---- Outils / dépendances (le site n'en utilise pas, mais au cas où) ----
+node_modules/
+package-lock.json
+.cache/
+dist/
+.parcel-cache/
+
+# ---- Netlify ----
+.netlify/
+
+# ---- Environnement ----
+.env
+.env.*
+!.env.example
+
+# ---- Fichiers de travail photo (à ne jamais pousser : trop lourds) ----
+*.psd
+*.ai
+*.raw
+*.cr2
+*.nef
+*.arw
+*.dng
+*.tif
+*.tiff
+originaux/
+exports/
