@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXIOME — Studio de développement web</title>
+<meta name="description" content="Studio de développement web : sites et applications sur mesure, du design à la mise en ligne. Livrés en 6 semaines.">
+<meta name="theme-color" content="#0F172A">
+<meta property="og:title" content="AXIOME — Studio de développement web">
+<meta property="og:description" content="Sites et applications sur mesure, du design à la mise en ligne. Livrés en 6 semaines.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+<!-- Tailwind via CDN pour tenir la contrainte « un seul fichier ».
+     En production réelle : `npx tailwindcss -o app.css --minify` et on sert la feuille compilée
+     (~8 Ko au lieu du compilateur JIT). Le reste du code ne bouge pas. -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          // Fond, texte et accent imposés par la charte. L'accent se décline en trois
+          // valeurs pour une raison de contraste : #3B82F6 passe AA en texte sur #0F172A
+          // (4,85:1) mais un aplat #3B82F6 sous du blanc retombe à 3,68:1. Les surfaces
+          // qui portent du texte utilisent donc #2563EB (5,17:1) et #1D4ED8 au survol (6,70:1).
+          ink:    { DEFAULT: '#0F172A', deep: '#0B1120', line: '#1E293B' },
+          accent: { DEFAULT: '#3B82F6', strong: '#2563EB', deep: '#1D4ED8', soft: '#60A5FA' },
+          paper:  '#F1F5F9',
+          muted:  '#94A3B8'
+        },
+        fontFamily: {
+          sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Helvetica Neue', 'sans-serif'],
+          mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+        },
+        // Échelle d'espacement 4 / 8 / 16 / 24 / 48 / 96 = 1 / 2 / 4 / 6 / 12 / 24 en Tailwind.
+        maxWidth: { content: '72rem' }
+      }
+    }
+  };
+</script>
+
+<style>
+  /* Peint le fond avant même que Tailwind ne soit évalué : pas de flash blanc. */
+  html { background: #0F172A; color-scheme: dark; }
+  body { margin: 0; background: #0F172A; color: #F1F5F9;
+         font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+
+  html { scroll-behavior: smooth; }
+  /* Compense l'en-tête collant quand on arrive sur une ancre. */
+  section[id] { scroll-margin-top: 72px; }
+
+  ::selection { background: #2563EB; color: #F1F5F9; }
+
+  /* Anneau de focus unique, visible sur fond sombre comme sur l'aplat bleu du CTA. */
+  :focus-visible { outline: 2px solid #60A5FA; outline-offset: 3px; }
+
+  /* Grille de fond du héros et du CTA : dessinée en CSS, aucun asset réseau. */
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.08) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 40%, transparent 100%);
+            mask-image: radial-gradient(120% 90% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .hero-glow { background: radial-gradient(70% 60% at 15% 0%, rgba(59,130,246,.28), transparent 65%); }
+
+  /* Apparition au scroll. L'état de départ vit ici (et pas en JS) pour que le contenu
+     reste lisible si le script tarde : seule la classe .is-visible est ajoutée par l'observer. */
+  .reveal { opacity: 0; transform: translateY(16px);
+            transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1); }
+  .reveal.is-visible { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body class="bg-ink font-sans text-paper antialiased">
+  <div id="root"></div>
+  <noscript>
+    <div style="max-width:40rem;margin:96px auto;padding:24px;border:1px solid #1E293B">
+      <h1 style="margin:0 0 16px;font-size:24px">AXIOME — studio de développement web</h1>
+      <p style="margin:0 0 16px;color:#94A3B8">Ce site a besoin de JavaScript pour s'afficher.</p>
+      <p style="margin:0"><a href="mailto:contact@axiome.studio" style="color:#60A5FA">contact@axiome.studio</a></p>
+    </div>
+  </noscript>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+
+  <script>
+  /* =========================================================================
+     AXIOME — application React d'une seule page.
+
+     Pas de JSX, donc pas de compilateur Babel dans le navigateur (≈ 2,5 Mo
+     économisés au chargement). On utilise React.createElement via des petites
+     fabriques d'éléments : `div({ className: '…' }, enfant)` se lit comme du JSX
+     sans l'étape de build. C'est le seul écart de style du fichier.
+     ========================================================================= */
+  (function () {
+    'use strict';
+
+    var React = window.React, ReactDOM = window.ReactDOM;
+    var h = React.createElement;
+    var useState = React.useState, useEffect = React.useEffect, useRef = React.useRef,
+        useCallback = React.useCallback, useMemo = React.useMemo;
+
+    // Fabriques d'éléments : tag('section') -> (props, ...enfants) => élément React.
+    function tag(name) {
+      return function (props) {
+        var children = Array.prototype.slice.call(arguments, 1);
+        return h.apply(null, [name, props].concat(children));
+      };
+    }
+    var div = tag('div'), span = tag('span'), p = tag('p'), a = tag('a'), ul = tag('ul'), li = tag('li'),
+        section = tag('section'), header = tag('header'), footer = tag('footer'), nav = tag('nav'),
+        main = tag('main'), article = tag('article'), button = tag('button'), img = tag('img'),
+        form = tag('form'), label = tag('label'), input = tag('input'), select = tag('select'),
+        option = tag('option'), textarea = tag('textarea'), ol = tag('ol'),
+        h1 = tag('h1'), h2 = tag('h2'), h3 = tag('h3'), h4 = tag('h4');
+
+    var prefersReducedMotion = function () {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    };
+
+    /* ---------------------------------------------------------------------
+       Vignettes de projets
+       Générées en SVG inline (data URI) : zéro requête, quelques centaines
+       d'octets chacune. Les attributs loading="lazy" / decoding="async" restent
+       en place : le jour où l'on branche de vraies photos, rien à changer.
+       --------------------------------------------------------------------- */
+    function cover(top, bottom, variant) {
+      var art = [
+        '<circle cx="300" cy="80" r="86" fill="none" stroke="#F1F5F9" stroke-opacity=".3" stroke-width="2"/><path d="M40 210h320" stroke="#F1F5F9" stroke-opacity=".22" stroke-width="2"/>',
+        '<rect x="48" y="60" width="140" height="140" fill="#F1F5F9" fill-opacity=".08"/><rect x="212" y="104" width="140" height="96" fill="none" stroke="#F1F5F9" stroke-opacity=".32" stroke-width="2"/>',
+        '<path d="M40 220 L140 120 L220 180 L360 60" fill="none" stroke="#F1F5F9" stroke-opacity=".38" stroke-width="3"/><circle cx="360" cy="60" r="7" fill="#F1F5F9" fill-opacity=".7"/>',
+        '<g stroke="#F1F5F9" stroke-opacity=".26" stroke-width="2"><path d="M56 96h288M56 150h288M56 204h176"/></g><rect x="56" y="60" width="96" height="12" fill="#F1F5F9" fill-opacity=".5"/>',
+        '<g fill="#F1F5F9" fill-opacity=".14"><rect x="56" y="150" width="52" height="90"/><rect x="128" y="110" width="52" height="130"/><rect x="200" y="66" width="52" height="174"/><rect x="272" y="130" width="52" height="110"/></g>',
+        '<circle cx="200" cy="140" r="64" fill="#F1F5F9" fill-opacity=".1"/><circle cx="200" cy="140" r="104" fill="none" stroke="#F1F5F9" stroke-opacity=".28" stroke-width="2"/><circle cx="304" cy="140" r="8" fill="#F1F5F9" fill-opacity=".65"/>'
+      ][variant];
+
+      var svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="' + top + '"/><stop offset="1" stop-color="' + bottom + '"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="400" height="280" fill="url(#g)"/>' + art +
+        '</svg>';
+      return 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
+
+    /* ------------------------------ Contenu ------------------------------ */
+
+    var STATS = [
+      { value: 87,  suffix: '',  decimals: 0, label: 'projets livrés depuis 2016' },
+      { value: 98,  suffix: '%', decimals: 0, label: 'de clients qui nous recommandent' },
+      { value: 1.4, suffix: 's', decimals: 1, label: 'de chargement moyen sur nos sites' }
+    ];
+
+    var SERVICES = [
+      {
+        icon: 'design',
+        title: 'Design',
+        lines: ['Des interfaces claires, pensées pour convertir.',
+                'Maquettes validées avant la première ligne de code.']
+      },
+      {
+        icon: 'code',
+        title: 'Développement',
+        lines: ['React, TypeScript, Node. Du code testé et documenté.',
+                'Performances et accessibilité vérifiées à chaque livraison.']
+      },
+      {
+        icon: 'ship',
+        title: 'Mise en ligne',
+        lines: ['Déploiement, domaine, sauvegardes, supervision.',
+                'Vous repartez avec les clés et un site qui tient la charge.']
+      }
+    ];
+
+    var PROJECTS = [
+      {
+        id: 'vernet', name: 'Maison Vernet', category: 'E-commerce', year: '2025',
+        stack: ['Next.js', 'Stripe', 'Sanity'],
+        cover: cover('#1E3A8A', '#0B1120', 0),
+        teaser: 'Boutique de mobilier artisanal, 900 références.',
+        context: 'Un catalogue papier, aucune vente en ligne et une saisonnalité forte à absorber.',
+        work: ['Catalogue et fiches produits pilotés depuis un back-office sur mesure',
+               'Tunnel d’achat en trois étapes, paiement Stripe et livraison programmée',
+               'Rendu serveur pour un référencement immédiat sur 900 fiches'],
+        result: '+ 34 % de chiffre d’affaires la première année, panier moyen en hausse de 18 %.'
+      },
+      {
+        id: 'kairos', name: 'Kairos Analytics', category: 'Application SaaS', year: '2025',
+        stack: ['React', 'TypeScript', 'D3'],
+        cover: cover('#1D4ED8', '#0F172A', 4),
+        teaser: 'Tableau de bord temps réel pour équipes marketing.',
+        context: 'Des tableurs partagés, recalculés à la main chaque lundi matin.',
+        work: ['Visualisations D3 sur mesure, jusqu’à 50 000 points sans à-coups',
+               'Rapports exportables et partage par lien signé',
+               'Suite de tests end-to-end sur les parcours critiques'],
+        result: 'Reporting hebdomadaire ramené de 6 heures à 20 minutes.'
+      },
+      {
+        id: 'ostara', name: 'Clinique Ostara', category: 'Site + prise de rendez-vous', year: '2024',
+        stack: ['Astro', 'Supabase', 'Twilio'],
+        cover: cover('#0EA5E9', '#0B1120', 5),
+        teaser: 'Site de cabinet médical avec agenda en ligne.',
+        context: 'Un standard saturé et 40 % de rendez-vous non honorés.',
+        work: ['Agenda synchronisé avec les plannings des cinq praticiens',
+               'Rappels SMS automatiques 24 h avant la consultation',
+               'Parcours accessible, testé au lecteur d’écran'],
+        result: 'Absentéisme divisé par trois, 62 % des rendez-vous pris en ligne.'
+      },
+      {
+        id: 'lume', name: 'Fondation Lume', category: 'Site institutionnel', year: '2024',
+        stack: ['Next.js', 'Stripe', 'Contentful'],
+        cover: cover('#312E81', '#0F172A', 2),
+        teaser: 'Site de dons et rapport d’activité interactif.',
+        context: 'Un formulaire de don abandonné par sept visiteurs sur dix.',
+        work: ['Don en deux clics, montants suggérés et reçu fiscal automatique',
+               'Rapport annuel interactif publié par l’équipe sans développeur',
+               'Version imprimable générée depuis le même contenu'],
+        result: 'Taux de finalisation des dons passé de 29 % à 71 %.'
+      },
+      {
+        id: 'atlas', name: 'Atlas Logistique', category: 'Portail métier', year: '2023',
+        stack: ['React', 'Node', 'PostgreSQL'],
+        cover: cover('#1E40AF', '#0B1120', 3),
+        teaser: 'Suivi de flotte pour 120 chauffeurs.',
+        context: 'Trois logiciels qui ne se parlaient pas et des relances par téléphone.',
+        work: ['Interface unique pour les tournées, les documents et les incidents',
+               'Mode hors-ligne sur mobile pour les zones sans réseau',
+               'Migration de 11 ans d’historique sans interruption de service'],
+        result: '2 h par jour rendues aux équipes d’exploitation.'
+      },
+      {
+        id: 'marceau', name: 'Studio Marceau', category: 'Portfolio', year: '2023',
+        stack: ['Astro', 'Cloudinary'],
+        cover: cover('#0F766E', '#0B1120', 1),
+        teaser: 'Portfolio d’un photographe, 400 images haute définition.',
+        context: 'Un site vitrine qui mettait onze secondes à afficher la première photo.',
+        work: ['Pipeline d’images responsives, AVIF avec repli automatique',
+               'Galeries éditables par le photographe depuis son téléphone',
+               'Formulaire de devis relié à son agenda'],
+        result: 'Première image affichée en 0,9 s, trafic organique doublé.'
+      }
+    ];
+
+    var STEPS = [
+      { week: 'Semaine 1',    title: 'Brief',
+        text: 'On cadre l’objectif, les contraintes et le budget. Vous repartez avec un périmètre écrit et un prix ferme.' },
+      { week: 'Semaines 2–3', title: 'Design',
+        text: 'Maquettes mobile puis desktop, deux tours de retours inclus. Rien n’est développé avant votre validation.' },
+      { week: 'Semaines 4–6', title: 'Développement',
+        text: 'Intégration, back-office et tests. Un lien de préproduction suivi en direct, mis à jour chaque jour.' },
+      { week: 'Semaine 7',    title: 'Livraison',
+        text: 'Mise en ligne, formation de vos équipes et code remis. Trente jours de garantie sur les correctifs.' }
+    ];
+
+    var PROJECT_TYPES = ['Site vitrine', 'E-commerce', 'Application web', 'Refonte / reprise', 'Autre'];
+
+    var CONTACT = {
+      email: 'contact@axiome.studio',
+      phoneLabel: '+33 6 12 34 56 78',
+      whatsapp: 'https://wa.me/33612345678'
+    };
+
+    /* ------------------------------- Icônes -------------------------------
+       Tracés « stroke » 24×24, dessinés inline : pas de police d'icônes à charger. */
+    var ICONS = {
+      design: ['M3 3h18v18H3z', 'M3 9h18', 'M9 21V9'],
+      code:   ['M16 18l6-6-6-6', 'M8 6l-6 6 6 6'],
+      ship:   ['M16 16l-4-4-4 4', 'M12 12v9', 'M20.4 18.4A5 5 0 0018 9h-1.3A8 8 0 103 16.3'],
+      arrow:  ['M5 12h14', 'M12 5l7 7-7 7'],
+      close:  ['M18 6 6 18', 'M6 6l12 12'],
+      mail:   ['M3 5h18v14H3z', 'M3 6.5l9 6.5 9-6.5'],
+      chat:   ['M21 11.5a8.4 8.4 0 01-9 8.4 8.4 8.4 0 01-4-1L3 21l1.6-4.7a8.4 8.4 0 01-1-4 8.4 8.4 0 018.4-8.4 8.4 8.4 0 019 8.4z'],
+      check:  ['M20 6 9 17l-5-5'],
+      linkedin: ['M6 9v12H2V9h4z', 'M6 4a2 2 0 11-4 0 2 2 0 014 0z', 'M10 9h4v1.8A4.4 4.4 0 0122 14v7h-4v-6.3a2 2 0 10-4 0V21h-4V9z'],
+      github: ['M9 19c-4.7 1.4-4.7-2.4-6.6-2.9m13.2 5.9v-3.7a3.2 3.2 0 00-.9-2.5c3-.3 6.1-1.5 6.1-6.6a5.1 5.1 0 00-1.4-3.6 4.8 4.8 0 00-.1-3.6s-1.1-.3-3.7 1.4a12.4 12.4 0 00-6.6 0C6.4.2 5.3.5 5.3.5a4.8 4.8 0 00-.1 3.6A5.1 5.1 0 003.8 7.7c0 5.1 3.1 6.3 6.1 6.6a3.2 3.2 0 00-.9 2.5V22'],
+      dribbble: ['M12 22a10 10 0 100-20 10 10 0 000 20z', 'M8.6 2.9c3.5 4 5.6 8.9 6.3 15.9', 'M2.3 10.6c6.6.3 11.4-1.3 14.7-5.2', 'M21.8 13.5c-5.5-1.7-10-.8-13.2 3']
+    };
+
+    function Icon(props) {
+      var paths = ICONS[props.name] || [];
+      return h('svg', {
+        className: props.className || 'h-6 w-6',
+        viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round',
+        'aria-hidden': 'true', focusable: 'false'
+      }, paths.map(function (d, i) { return h('path', { key: i, d: d }); }));
+    }
+
+    /* -------------------------------- Hooks -------------------------------- */
+
+    // Apparition au scroll : un observer par élément, déconnecté après le premier passage.
+    function useReveal() {
+      var ref = useRef(null);
+      useEffect(function () {
+        var node = ref.current;
+        if (!node) return;
+        // Sans IntersectionObserver ou en mouvement réduit, on affiche directement.
+        if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+          node.classList.add('is-visible');
+          return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          });
+        }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+        io.observe(node);
+        return function () { io.disconnect(); };
+      }, []);
+      return ref;
+    }
+
+    // Enveloppe l'élément révélé. `delay` décale les enfants d'une même grille.
+    function Reveal(props) {
+      var ref = useReveal();
+      return div({
+        ref: ref,
+        className: 'reveal ' + (props.className || ''),
+        style: props.delay ? { transitionDelay: props.delay + 'ms' } : null
+      }, props.children);
+    }
+
+    // Compteur incrémental déclenché à l'entrée dans le viewport (une seule fois).
+    function useCountUp(target, duration) {
+      var ref = useRef(null);
+      var state = useState(0), value = state[0], setValue = state[1];
+
+      useEffect(function () {
+        var node = ref.current;
+        if (!node) return;
+        if (prefersReducedMotion() || !('IntersectionObserver' in window)) { setValue(target); return; }
+
+        var frame = 0;
+        var io = new IntersectionObserver(function (entries) {
+          if (!entries[0].isIntersecting) return;
+          io.disconnect();
+          var startedAt = performance.now();
+          var step = function (now) {
+            var t = Math.min((now - startedAt) / (duration || 1400), 1);
+            var eased = 1 - Math.pow(1 - t, 3); // easeOutCubic : rapide puis freine
+            setValue(target * eased);
+            if (t < 1) frame = requestAnimationFrame(step);
+          };
+          frame = requestAnimationFrame(step);
+        }, { threshold: 0.6 });
+
+        io.observe(node);
+        return function () { io.disconnect(); cancelAnimationFrame(frame); };
+      }, [target, duration]);
+
+      return [ref, value];
+    }
+
+    // Progression 0 → 1 de la traversée d'un élément par le viewport.
+    // Sert à remplir la ligne de la timeline. Lecture throttlée par requestAnimationFrame.
+    function useScrollProgress() {
+      var ref = useRef(null);
+      var state = useState(0), progress = state[0], setProgress = state[1];
+
+      useEffect(function () {
+        var node = ref.current;
+        if (!node) return;
+        if (prefersReducedMotion()) { setProgress(1); return; }
+
+        var ticking = false;
+        var measure = function () {
+          ticking = false;
+          var rect = node.getBoundingClientRect();
+          var travel = rect.height + window.innerHeight * 0.25;
+          var seen = window.innerHeight * 0.85 - rect.top;
+          setProgress(Math.max(0, Math.min(1, seen / travel)));
+        };
+        var onScroll = function () {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(measure);
+        };
+
+        measure();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        return function () {
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+        };
+      }, []);
+
+      return [ref, progress];
+    }
+
+    /* ------------------------- Primitives d'interface ------------------------- */
+
+    var CONTAINER = 'mx-auto w-full max-w-content px-6';
+    var BTN_CORE = 'inline-flex items-center justify-center gap-2 text-sm font-semibold tracking-wide transition-colors duration-200';
+    var BTN_FILL = ' bg-accent-strong text-white hover:bg-accent-deep';
+    // Deux tailles déclarées séparément : concaténer ' px-4' derrière ' px-6' ne donnerait
+    // pas le petit bouton, Tailwind appliquant l'ordre de sa feuille et non celui de l'attribut.
+    var BTN_PRIMARY = BTN_CORE + ' px-6 py-4' + BTN_FILL;
+    var BTN_PRIMARY_SM = BTN_CORE + ' px-4 py-2' + BTN_FILL;
+    var BTN_GHOST = BTN_CORE + ' px-6 py-4 border border-ink-line text-paper hover:border-accent hover:text-accent-soft';
+
+    function Container(props) {
+      return div({ className: CONTAINER + ' ' + (props.className || '') }, props.children);
+    }
+
+    function Eyebrow(props) {
+      return p({ className: 'mb-4 font-mono text-xs uppercase tracking-[0.2em] text-accent-soft' }, props.children);
+    }
+
+    /* ------------------------------ En-tête ------------------------------ */
+
+    var NAV_LINKS = [
+      { href: '#services',     label: 'Services' },
+      { href: '#realisations', label: 'Réalisations' },
+      { href: '#processus',    label: 'Processus' }
+    ];
+
+    function Logo(props) {
+      return span({ className: 'inline-flex items-center gap-2 ' + (props.className || '') },
+        span({ className: 'h-3 w-3 bg-accent', 'aria-hidden': 'true' }),
+        span({ className: 'text-base font-semibold tracking-[0.18em]' }, 'AXIOME')
+      );
+    }
+
+    function SiteHeader() {
+      return header({ className: 'sticky top-0 z-40 border-b border-ink-line bg-ink/90 backdrop-blur' },
+        div({ className: CONTAINER + ' flex h-[72px] items-center justify-between gap-6' },
+          a({ href: '#top', className: 'text-paper', 'aria-label': 'AXIOME, retour en haut de page' }, h(Logo)),
+          // Pas de menu burger : la page est courte et le seul chemin utile sur mobile
+          // est le contact. Les ancres apparaissent dès qu'il y a la place de les lire.
+          nav({ className: 'hidden items-center gap-6 md:flex', 'aria-label': 'Navigation principale' },
+            NAV_LINKS.map(function (link) {
+              return a({ key: link.href, href: link.href,
+                className: 'text-sm text-muted transition-colors hover:text-paper' }, link.label);
+            })
+          ),
+          a({ href: '#contact', className: BTN_PRIMARY_SM }, 'Démarrer un projet')
+        )
+      );
+    }
+
+    /* ------------------------------- Héros ------------------------------- */
+
+    function Hero() {
+      return section({
+          id: 'top',
+          className: 'relative flex min-h-screen items-center overflow-hidden py-24',
+          // 100svh évite la barre d'adresse mobile ; ignoré par les navigateurs
+          // qui ne connaissent pas l'unité, qui gardent alors min-h-screen.
+          style: { minHeight: '100svh' }
+        },
+        div({ className: 'pointer-events-none absolute inset-0 grid-bg', 'aria-hidden': 'true' }),
+        div({ className: 'pointer-events-none absolute inset-0 hero-glow', 'aria-hidden': 'true' }),
+
+        h(Container, { className: 'relative' },
+          h(Reveal, { className: 'max-w-3xl' },
+            h(Eyebrow, null, 'Studio de développement web · Paris'),
+            h1({ className: 'text-4xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-6xl md:text-7xl' },
+              'Transformez votre vision en réalité digitale'),
+            p({ className: 'mt-6 max-w-xl text-lg leading-relaxed text-muted md:text-xl' },
+              'Sites et applications sur mesure : design, développement, mise en ligne et suivi. Livrés en six semaines, code compris.'),
+            div({ className: 'mt-12 flex flex-col gap-4 sm:flex-row' },
+              a({ href: '#realisations', className: BTN_PRIMARY }, 'Voir nos réalisations',
+                h(Icon, { name: 'arrow', className: 'h-4 w-4' })),
+              a({ href: '#contact', className: BTN_GHOST }, 'Nous contacter')
+            ),
+            ul({ className: 'mt-12 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted' },
+              ['Réponse sous 24 h', 'Devis ferme, pas de régie', 'Code source livré'].map(function (item) {
+                return li({ key: item, className: 'flex items-center gap-2' },
+                  h(Icon, { name: 'check', className: 'h-4 w-4 text-accent-soft' }), item);
+              })
+            )
+          )
+        )
+      );
+    }
+
+    /* ------------------------------ Chiffres ------------------------------ */
+
+    function Stat(props) {
+      var stat = props.stat;
+      var counter = useCountUp(stat.value), ref = counter[0], value = counter[1];
+      var shown = value.toLocaleString('fr-FR', {
+        minimumFractionDigits: stat.decimals, maximumFractionDigits: stat.decimals
+      });
+
+      return div({ ref: ref, className: 'flex flex-col gap-2' },
+        p({ className: 'font-semibold tabular-nums tracking-tight text-5xl md:text-6xl' },
+          shown, span({ className: 'text-accent' }, stat.suffix)),
+        p({ className: 'text-sm leading-relaxed text-muted' }, stat.label)
+      );
+    }
+
+    function Stats() {
+      return section({ className: 'border-y border-ink-line bg-ink-deep py-12 md:py-24',
+                       'aria-label': 'Nos chiffres' },
+        h(Container, null,
+          div({ className: 'grid gap-12 md:grid-cols-3 md:gap-6' },
+            STATS.map(function (stat, i) {
+              return h(Reveal, { key: stat.label, delay: i * 80,
+                className: 'md:border-l md:border-ink-line md:pl-6 md:first:border-l-0 md:first:pl-0' },
+                h(Stat, { stat: stat }));
+            })
+          )
+        )
+      );
+    }
+
+    /* ------------------------------ Services ------------------------------ */
+
+    function ServiceCard(props) {
+      var service = props.service;
+      return article({
+          className: 'group relative h-full border border-ink-line bg-ink p-6 transition-colors duration-200 ' +
+                     'hover:border-accent focus-within:border-accent md:p-12'
+        },
+        // Filet d'accent qui balaie le haut de la carte : l'illumination de bordure,
+        // sans ombre portée.
+        span({ className: 'absolute inset-x-0 top-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full',
+               'aria-hidden': 'true' }),
+        div({ className: 'mb-6 inline-flex h-12 w-12 items-center justify-center border border-ink-line text-accent-soft transition-colors duration-200 group-hover:border-accent group-hover:text-accent' },
+          h(Icon, { name: service.icon })),
+        h3({ className: 'mb-4 text-2xl font-semibold tracking-tight' }, service.title),
+        p({ className: 'text-base leading-relaxed text-muted' },
+          service.lines[0], ' ', service.lines[1])
+      );
+    }
+
+    function Services() {
+      return section({ id: 'services', className: 'py-24' },
+        h(Container, null,
+          h(Reveal, { className: 'max-w-2xl' },
+            h(Eyebrow, null, 'Ce qu’on fait'),
+            h2({ className: 'text-3xl font-semibold tracking-tight text-balance md:text-5xl' },
+              'Trois métiers, une seule équipe'),
+            p({ className: 'mt-6 text-lg leading-relaxed text-muted' },
+              'Du premier croquis au site en ligne, vous n’avez qu’un interlocuteur et un seul devis.')
+          ),
+          div({ className: 'mt-12 grid gap-6 md:grid-cols-3' },
+            SERVICES.map(function (service, i) {
+              return h(Reveal, { key: service.title, delay: i * 80, className: 'h-full' },
+                h(ServiceCard, { service: service }));
+            })
+          )
+        )
+      );
+    }
+
+    /* ----------------------------- Réalisations ----------------------------- */
+
+    function StackChips(props) {
+      return ul({ className: 'flex flex-wrap gap-2 ' + (props.className || '') },
+        props.stack.map(function (item) {
+          return li({ key: item,
+            className: 'border border-ink-line px-2 py-1 font-mono text-xs text-muted' }, item);
+        })
+      );
+    }
+
+    function ProjectCard(props) {
+      var project = props.project;
+      return button({
+          type: 'button',
+          onClick: props.onOpen,
+          'aria-haspopup': 'dialog',
+          className: 'group relative block w-full border border-ink-line bg-ink text-left transition-colors duration-200 hover:border-accent focus-visible:border-accent'
+        },
+        div({ className: 'relative aspect-[4/3] overflow-hidden' },
+          img({
+            src: project.cover, alt: '', width: 400, height: 280,
+            // Vignettes SVG inline : pas de requête, mais les attributs restent
+            // corrects le jour où l'on branche de vraies photos.
+            loading: 'lazy', decoding: 'async',
+            className: 'h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]'
+          }),
+          // Le nom reste lisible sans survol : une grille de six vignettes muettes
+          // ne dit rien à un prospect qui la parcourt. Masqué aux lecteurs d'écran,
+          // le recouvrement ci-dessous porte déjà l'information.
+          div({ 'aria-hidden': 'true',
+                className: 'absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-ink via-ink/80 to-transparent p-6 pt-12 transition-opacity duration-300 group-hover:opacity-0 md:block' },
+            p({ className: 'text-lg font-semibold tracking-tight' }, project.name)),
+          // Recouvrement au survol / au focus, à partir de md : sur mobile il n'y a
+          // pas de survol, donc les informations sont affichées en clair sous l'image.
+          div({ className: 'absolute inset-0 hidden flex-col justify-end gap-4 bg-ink/95 p-6 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 md:flex' },
+            div(null,
+              p({ className: 'font-mono text-xs uppercase tracking-[0.2em] text-accent-soft' }, project.category),
+              h3({ className: 'mt-2 text-2xl font-semibold tracking-tight' }, project.name),
+              p({ className: 'mt-2 text-sm leading-relaxed text-muted' }, project.teaser)
+            ),
+            h(StackChips, { stack: project.stack }),
+            span({ className: 'flex items-center gap-2 text-sm font-semibold text-accent-soft' },
+              'Voir le projet', h(Icon, { name: 'arrow', className: 'h-4 w-4' }))
+          )
+        ),
+        div({ className: 'flex flex-col gap-2 border-t border-ink-line p-6 md:hidden' },
+          p({ className: 'font-mono text-xs uppercase tracking-[0.2em] text-accent-soft' }, project.category),
+          h3({ className: 'text-xl font-semibold tracking-tight' }, project.name),
+          p({ className: 'text-sm leading-relaxed text-muted' }, project.teaser),
+          h(StackChips, { stack: project.stack, className: 'mt-2' })
+        )
+      );
+    }
+
+    var FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+    function ProjectModal(props) {
+      var project = props.project, onClose = props.onClose;
+      var dialogRef = useRef(null);
+      var titleId = 'projet-' + project.id;
+
+      useEffect(function () {
+        var previouslyFocused = document.activeElement;
+        var scrollLock = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        var node = dialogRef.current;
+        var focusables = node.querySelectorAll(FOCUSABLE);
+        if (focusables.length) focusables[0].focus();
+
+        var onKeyDown = function (event) {
+          if (event.key === 'Escape') { onClose(); return; }
+          if (event.key !== 'Tab') return;
+          // Piège à focus : la tabulation ne sort pas de la modale tant qu'elle est ouverte.
+          var items = node.querySelectorAll(FOCUSABLE);
+          if (!items.length) return;
+          var first = items[0], last = items[items.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+        return function () {
+          document.removeEventListener('keydown', onKeyDown);
+          document.body.style.overflow = scrollLock;
+          if (previouslyFocused && previouslyFocused.focus) previouslyFocused.focus();
+        };
+      }, [onClose]);
+
+      return div({
+          className: 'fixed inset-0 z-50 flex items-end justify-center bg-ink-deep/80 p-0 backdrop-blur-sm md:items-center md:p-6',
+          // Fermeture au clic extérieur : uniquement si le clic naît sur le fond lui-même.
+          onMouseDown: function (event) { if (event.target === event.currentTarget) onClose(); }
+        },
+        div({
+            ref: dialogRef, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId,
+            className: 'relative max-h-[92vh] w-full max-w-3xl overflow-y-auto border border-ink-line bg-ink'
+          },
+          button({
+              type: 'button', onClick: onClose, 'aria-label': 'Fermer la fiche projet',
+              className: 'absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center border border-ink-line bg-ink/90 text-paper transition-colors hover:border-accent hover:text-accent-soft'
+            }, h(Icon, { name: 'close', className: 'h-5 w-5' })),
+
+          img({ src: project.cover, alt: '', width: 400, height: 280, decoding: 'async',
+                className: 'h-32 w-full object-cover md:h-48' }),
+
+          div({ className: 'flex flex-col gap-6 p-6 md:p-12' },
+            div(null,
+              p({ className: 'font-mono text-xs uppercase tracking-[0.2em] text-accent-soft' },
+                project.category, ' · ', project.year),
+              h2({ id: titleId, className: 'mt-2 text-3xl font-semibold tracking-tight md:text-4xl' }, project.name)
+            ),
+            h(StackChips, { stack: project.stack }),
+
+            div(null,
+              h3({ className: 'mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-muted' }, 'Le contexte'),
+              p({ className: 'leading-relaxed text-paper' }, project.context)
+            ),
+            div(null,
+              h3({ className: 'mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-muted' }, 'Ce qu’on a fait'),
+              ul({ className: 'flex flex-col gap-2' }, project.work.map(function (item) {
+                return li({ key: item, className: 'flex gap-2 leading-relaxed' },
+                  h(Icon, { name: 'check', className: 'mt-1 h-4 w-4 shrink-0 text-accent-soft' }),
+                  span(null, item));
+              }))
+            ),
+            div({ className: 'border-l-2 border-accent bg-ink-deep p-6' },
+              h3({ className: 'mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-accent-soft' }, 'Le résultat'),
+              p({ className: 'text-lg leading-relaxed' }, project.result)
+            ),
+            a({ href: '#contact', onClick: onClose, className: BTN_PRIMARY + ' self-start' },
+              'Discuter d’un projet similaire', h(Icon, { name: 'arrow', className: 'h-4 w-4' }))
+          )
+        )
+      );
+    }
+
+    function Portfolio() {
+      var state = useState(null), openId = state[0], setOpenId = state[1];
+      var openProject = useMemo(function () {
+        return PROJECTS.filter(function (project) { return project.id === openId; })[0] || null;
+      }, [openId]);
+      var close = useCallback(function () { setOpenId(null); }, []);
+
+      return section({ id: 'realisations', className: 'border-t border-ink-line bg-ink-deep py-24' },
+        h(Container, null,
+          h(Reveal, { className: 'max-w-2xl' },
+            h(Eyebrow, null, 'Réalisations'),
+            h2({ className: 'text-3xl font-semibold tracking-tight text-balance md:text-5xl' },
+              'Six projets, six problèmes résolus'),
+            p({ className: 'mt-6 text-lg leading-relaxed text-muted' },
+              'Chaque fiche indique le contexte, ce qu’on a construit et ce que ça a changé.')
+          ),
+          div({ className: 'mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3' },
+            PROJECTS.map(function (project, i) {
+              return h(Reveal, { key: project.id, delay: (i % 3) * 80 },
+                h(ProjectCard, { project: project, onOpen: function () { setOpenId(project.id); } }));
+            })
+          )
+        ),
+        openProject ? h(ProjectModal, { project: openProject, onClose: close }) : null
+      );
+    }
+
+    /* ------------------------------ Processus ------------------------------ */
+
+    function Process() {
+      var tracked = useScrollProgress(), trackRef = tracked[0], progress = tracked[1];
+
+      return section({ id: 'processus', className: 'py-24' },
+        h(Container, null,
+          h(Reveal, { className: 'max-w-2xl' },
+            h(Eyebrow, null, 'Processus'),
+            h2({ className: 'text-3xl font-semibold tracking-tight text-balance md:text-5xl' },
+              'Sept semaines, quatre étapes'),
+            p({ className: 'mt-6 text-lg leading-relaxed text-muted' },
+              'Vous savez à tout moment où en est le projet et ce qu’on attend de vous.')
+          ),
+
+          div({ ref: trackRef, className: 'relative mt-12' },
+            // Rail : vertical sur mobile (à gauche des pastilles), horizontal à partir de md.
+            span({ 'aria-hidden': 'true',
+                   className: 'absolute left-4 top-0 h-full w-px bg-ink-line md:left-0 md:top-4 md:h-px md:w-full' }),
+            // La barre de progression existe en deux exemplaires : une dimension
+            // ne peut pas être à la fois hauteur et largeur dans un style en ligne.
+            span({ 'aria-hidden': 'true', style: { height: (progress * 100) + '%' },
+                   className: 'absolute left-4 top-0 w-px bg-accent md:hidden' }),
+            span({ 'aria-hidden': 'true', style: { width: (progress * 100) + '%' },
+                   className: 'absolute left-0 top-4 hidden h-px bg-accent md:block' }),
+
+            ol({ className: 'grid gap-12 md:grid-cols-4 md:gap-6' },
+              STEPS.map(function (step, i) {
+                var reached = progress >= i / STEPS.length;
+                return li({ key: step.title, className: 'relative pl-12 md:pl-0' },
+                  span({
+                    className: 'absolute left-0 top-0 flex h-8 w-8 items-center justify-center border bg-ink font-mono text-xs transition-colors duration-300 md:static ' +
+                               (reached ? 'border-accent text-accent-soft' : 'border-ink-line text-muted')
+                  }, String(i + 1).padStart(2, '0')),
+                  div({ className: 'md:mt-6' },
+                    p({ className: 'font-mono text-xs uppercase tracking-[0.2em] text-muted' }, step.week),
+                    h3({ className: 'mt-2 text-xl font-semibold tracking-tight' }, step.title),
+                    p({ className: 'mt-4 text-sm leading-relaxed text-muted' }, step.text)
+                  )
+                );
+              })
+            )
+          )
+        )
+      );
+    }
+
+    /* ------------------------------ CTA final ------------------------------ */
+
+    function FinalCta() {
+      return section({
+          className: 'relative overflow-hidden border-y border-ink-line py-24',
+          // Bleu profond plutôt que l'accent pur : le texte blanc y passe 7:1.
+          style: { background: 'linear-gradient(135deg, #1D4ED8 0%, #1E3A8A 55%, #172554 100%)' },
+          'aria-labelledby': 'cta-final'
+        },
+        div({ className: 'pointer-events-none absolute inset-0 grid-bg opacity-60', 'aria-hidden': 'true' }),
+        h(Container, { className: 'relative' },
+          h(Reveal, { className: 'mx-auto flex max-w-3xl flex-col items-center gap-6 text-center' },
+            h2({ id: 'cta-final',
+                 className: 'text-4xl font-semibold leading-tight tracking-tight text-balance text-white md:text-6xl' },
+              'Construisons ensemble votre empire digital'),
+            p({ className: 'max-w-xl text-lg leading-relaxed text-blue-100' },
+              'Un échange de trente minutes suffit pour savoir si on est les bons interlocuteurs.'),
+            a({ href: '#contact',
+                className: 'mt-6 inline-flex w-full items-center justify-center gap-2 bg-paper px-12 py-6 text-lg font-semibold text-ink transition-colors duration-200 hover:bg-white sm:w-auto' },
+              'Démarrer votre projet', h(Icon, { name: 'arrow', className: 'h-5 w-5' }))
+          )
+        )
+      );
+    }
+
+    /* ------------------------------- Contact ------------------------------- */
+
+    var FIELD_ORDER = ['name', 'email', 'type', 'message'];
+    var FIELD_IDS = { name: 'nom', email: 'email', type: 'type-projet', message: 'message' };
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+
+    // Un message d'erreur dit ce qui manque et comment le corriger, jamais « champ invalide ».
+    function validateField(name, value) {
+      var text = String(value).trim();
+      if (name === 'name')    return text.length < 2 ? 'Indiquez votre nom, deux caractères minimum.' : '';
+      if (name === 'email') {
+        if (!text) return 'Indiquez une adresse e-mail pour qu’on puisse vous répondre.';
+        return EMAIL_RE.test(text) ? '' : 'Cette adresse semble incomplète. Exemple : prenom@entreprise.fr';
+      }
+      if (name === 'type')    return text ? '' : 'Choisissez le type de projet dans la liste.';
+      if (name === 'message') return text.length < 20 ? 'Décrivez votre besoin en une phrase au moins (20 caractères).' : '';
+      return '';
+    }
+
+    function patch(object, key, value) {
+      var copy = Object.assign({}, object);
+      copy[key] = value;
+      return copy;
+    }
+
+    var FIELD_BASE = 'w-full border bg-ink-deep px-4 py-4 text-base text-paper transition-colors duration-200 focus:border-accent';
+    function fieldClass(hasError) {
+      return FIELD_BASE + (hasError ? ' border-red-400' : ' border-ink-line');
+    }
+
+    function FieldShell(props) {
+      return div({ className: 'flex flex-col gap-2' },
+        label({ htmlFor: props.htmlFor, className: 'text-sm font-medium' }, props.label),
+        props.children,
+        props.error
+          ? p({ id: props.htmlFor + '-erreur', role: 'alert', className: 'text-sm text-red-300' }, props.error)
+          : null
+      );
+    }
+
+    function DirectContact() {
+      return div({ className: 'flex flex-col gap-6 border border-ink-line bg-ink-deep p-6' },
+        div(null,
+          h3({ className: 'text-lg font-semibold tracking-tight' }, 'Vous préférez faire court ?'),
+          p({ className: 'mt-2 text-sm leading-relaxed text-muted' },
+            'Écrivez-nous directement, on répond sous 24 h ouvrées.')
+        ),
+        div({ className: 'flex flex-col gap-4' },
+          a({ href: 'mailto:' + CONTACT.email,
+              className: 'flex items-center gap-4 border border-ink-line p-4 transition-colors hover:border-accent' },
+            h(Icon, { name: 'mail', className: 'h-5 w-5 shrink-0 text-accent-soft' }),
+            span({ className: 'flex flex-col' },
+              span({ className: 'text-xs uppercase tracking-[0.16em] text-muted' }, 'E-mail'),
+              span({ className: 'text-sm' }, CONTACT.email))),
+          a({ href: CONTACT.whatsapp, target: '_blank', rel: 'noopener noreferrer',
+              className: 'flex items-center gap-4 border border-ink-line p-4 transition-colors hover:border-accent' },
+            h(Icon, { name: 'chat', className: 'h-5 w-5 shrink-0 text-accent-soft' }),
+            span({ className: 'flex flex-col' },
+              span({ className: 'text-xs uppercase tracking-[0.16em] text-muted' }, 'WhatsApp'),
+              span({ className: 'text-sm' }, CONTACT.phoneLabel)))
+        )
+      );
+    }
+
+    function ContactForm() {
+      var valuesState = useState({ name: '', email: '', type: '', message: '' });
+      var values = valuesState[0], setValues = valuesState[1];
+      var touchedState = useState({}), touched = touchedState[0], setTouched = touchedState[1];
+      var statusState = useState('idle'), status = statusState[0], setStatus = statusState[1];
+
+      // Les erreurs sont dérivées des valeurs : une seule source de vérité, pas d'état à resynchroniser.
+      var errors = useMemo(function () {
+        return FIELD_ORDER.reduce(function (acc, name) {
+          return patch(acc, name, validateField(name, values[name]));
+        }, {});
+      }, [values]);
+
+      // Une erreur ne s'affiche qu'une fois le champ quitté, puis se met à jour à chaque frappe.
+      var visibleError = function (name) { return touched[name] ? errors[name] : ''; };
+
+      var handleChange = function (name) {
+        return function (event) { setValues(patch(values, name, event.target.value)); };
+      };
+      var handleBlur = function (name) {
+        return function () { setTouched(patch(touched, name, true)); };
+      };
+
+      var handleSubmit = function (event) {
+        event.preventDefault();
+        setTouched({ name: true, email: true, type: true, message: true });
+
+        var firstInvalid = FIELD_ORDER.filter(function (name) { return errors[name]; })[0];
+        if (firstInvalid) {
+          var node = document.getElementById(FIELD_IDS[firstInvalid]);
+          if (node) node.focus();
+          return;
+        }
+
+        setStatus('sending');
+        // Le formulaire n'est branché sur aucun back-end dans cette page de démonstration.
+        // Pour le mettre en service : remplacer ce délai par un fetch POST vers votre
+        // endpoint, et passer status à 'sent' dans la résolution de la promesse.
+        window.setTimeout(function () { setStatus('sent'); }, 700);
+      };
+
+      if (status === 'sent') {
+        return div({ className: 'flex flex-col items-start gap-6 border border-accent bg-ink-deep p-6 md:p-12' },
+          div({ className: 'flex h-12 w-12 items-center justify-center border border-accent text-accent-soft' },
+            h(Icon, { name: 'check' })),
+          div(null,
+            h3({ className: 'text-2xl font-semibold tracking-tight' }, 'Message envoyé'),
+            p({ className: 'mt-4 leading-relaxed text-muted' },
+              'Merci ' + values.name.trim() + '. On revient vers vous sous 24 h ouvrées avec un premier retour et, si le projet est clair, une estimation.')
+          ),
+          button({ type: 'button', className: BTN_GHOST,
+                   onClick: function () {
+                     setValues({ name: '', email: '', type: '', message: '' });
+                     setTouched({});
+                     setStatus('idle');
+                   } }, 'Envoyer une autre demande')
+        );
+      }
+
+      return form({ onSubmit: handleSubmit, noValidate: true, className: 'flex flex-col gap-6' },
+        div({ className: 'grid gap-6 sm:grid-cols-2' },
+          h(FieldShell, { htmlFor: 'nom', label: 'Nom', error: visibleError('name') },
+            input({
+              id: 'nom', name: 'nom', type: 'text', autoComplete: 'name', value: values.name,
+              onChange: handleChange('name'), onBlur: handleBlur('name'),
+              'aria-invalid': visibleError('name') ? 'true' : 'false',
+              'aria-describedby': visibleError('name') ? 'nom-erreur' : null,
+              className: fieldClass(visibleError('name'))
+            })),
+          h(FieldShell, { htmlFor: 'email', label: 'E-mail', error: visibleError('email') },
+            input({
+              id: 'email', name: 'email', type: 'email', autoComplete: 'email', value: values.email,
+              onChange: handleChange('email'), onBlur: handleBlur('email'),
+              'aria-invalid': visibleError('email') ? 'true' : 'false',
+              'aria-describedby': visibleError('email') ? 'email-erreur' : null,
+              className: fieldClass(visibleError('email'))
+            }))
+        ),
+        h(FieldShell, { htmlFor: 'type-projet', label: 'Type de projet', error: visibleError('type') },
+          select({
+            id: 'type-projet', name: 'type-projet', value: values.type,
+            onChange: handleChange('type'), onBlur: handleBlur('type'),
+            'aria-invalid': visibleError('type') ? 'true' : 'false',
+            'aria-describedby': visibleError('type') ? 'type-projet-erreur' : null,
+            className: fieldClass(visibleError('type'))
+          },
+            option({ value: '' }, 'Sélectionnez…'),
+            PROJECT_TYPES.map(function (type) { return option({ key: type, value: type }, type); })
+          )),
+        h(FieldShell, { htmlFor: 'message', label: 'Votre projet en quelques lignes', error: visibleError('message') },
+          textarea({
+            id: 'message', name: 'message', rows: 6, value: values.message,
+            onChange: handleChange('message'), onBlur: handleBlur('message'),
+            'aria-invalid': visibleError('message') ? 'true' : 'false',
+            'aria-describedby': visibleError('message') ? 'message-erreur' : null,
+            className: fieldClass(visibleError('message')) + ' resize-y'
+          })),
+        button({ type: 'submit', disabled: status === 'sending',
+                 className: BTN_PRIMARY + ' self-start disabled:cursor-not-allowed disabled:opacity-60' },
+          status === 'sending' ? 'Envoi…' : 'Envoyer la demande',
+          status === 'sending' ? null : h(Icon, { name: 'arrow', className: 'h-4 w-4' }))
+      );
+    }
+
+    function Contact() {
+      return section({ id: 'contact', className: 'border-t border-ink-line py-24' },
+        h(Container, null,
+          h(Reveal, { className: 'max-w-2xl' },
+            h(Eyebrow, null, 'Contact'),
+            h2({ className: 'text-3xl font-semibold tracking-tight text-balance md:text-5xl' },
+              'Parlez-nous de votre projet'),
+            p({ className: 'mt-6 text-lg leading-relaxed text-muted' },
+              'Quelques lignes suffisent pour démarrer. Plus vous êtes précis, plus notre retour l’est.')
+          ),
+          div({ className: 'mt-12 grid gap-12 lg:grid-cols-[1.6fr_1fr]' },
+            h(Reveal, null, h(ContactForm)),
+            h(Reveal, { delay: 80 }, h(DirectContact))
+          )
+        )
+      );
+    }
+
+    /* -------------------------------- Pied -------------------------------- */
+
+    var FOOTER_LINKS = [
+      { href: '#services',     label: 'Services' },
+      { href: '#realisations', label: 'Réalisations' },
+      { href: '#processus',    label: 'Processus' },
+      { href: '#contact',      label: 'Contact' },
+      { href: '#mentions',     label: 'Mentions légales' }
+    ];
+
+    // Comptes de démonstration : à remplacer par les vrais profils du studio.
+    var SOCIALS = [
+      { name: 'linkedin', label: 'AXIOME sur LinkedIn', href: 'https://www.linkedin.com/company/axiome-studio' },
+      { name: 'github',   label: 'AXIOME sur GitHub',   href: 'https://github.com/axiome-studio' },
+      { name: 'dribbble', label: 'AXIOME sur Dribbble', href: 'https://dribbble.com/axiome-studio' }
+    ];
+
+    function SiteFooter() {
+      return footer({ className: 'border-t border-ink-line bg-ink-deep py-12' },
+        h(Container, null,
+          div({ className: 'grid gap-12 md:grid-cols-3' },
+            div({ className: 'flex flex-col gap-4' },
+              h(Logo, { className: 'text-paper' }),
+              p({ className: 'max-w-xs text-sm leading-relaxed text-muted' },
+                'Studio de développement web. On conçoit, on code, on met en ligne — et on reste joignables après.'),
+              a({ href: 'mailto:' + CONTACT.email, className: 'text-sm text-accent-soft hover:underline' }, CONTACT.email)
+            ),
+            nav({ 'aria-label': 'Liens de bas de page' },
+              h4({ className: 'mb-4 text-xs uppercase tracking-[0.2em] text-muted' }, 'Navigation'),
+              ul({ className: 'flex flex-col gap-2' },
+                FOOTER_LINKS.map(function (link) {
+                  return li({ key: link.href },
+                    a({ href: link.href, className: 'text-sm text-paper transition-colors hover:text-accent-soft' },
+                      link.label));
+                })
+              )
+            ),
+            div(null,
+              h4({ className: 'mb-4 text-xs uppercase tracking-[0.2em] text-muted' }, 'Réseaux'),
+              ul({ className: 'flex gap-4' },
+                SOCIALS.map(function (social) {
+                  return li({ key: social.name },
+                    a({ href: social.href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': social.label,
+                        className: 'flex h-12 w-12 items-center justify-center border border-ink-line text-paper transition-colors hover:border-accent hover:text-accent-soft' },
+                      h(Icon, { name: social.name, className: 'h-5 w-5' })));
+                })
+              )
+            )
+          ),
+          div({ className: 'mt-12 flex flex-col gap-2 border-t border-ink-line pt-6 text-xs text-muted md:flex-row md:items-center md:justify-between' },
+            p(null, '© ' + new Date().getFullYear() + ' AXIOME. Tous droits réservés.'),
+            p({ id: 'mentions' },
+              'AXIOME SAS · Paris · Site conçu et développé en interne · Aucune donnée de navigation collectée.')
+          )
+        )
+      );
+    }
+
+    /* ------------------------------ Assemblage ------------------------------ */
+
+    function App() {
+      return h(React.Fragment, null,
+        // Évite au clavier de traverser tout l'en-tête à chaque page.
+        a({ href: '#contenu',
+            className: 'sr-only focus:not-sr-only focus:absolute focus:left-6 focus:top-6 focus:z-50 focus:bg-accent-strong focus:px-4 focus:py-2 focus:text-white' },
+          'Aller au contenu'),
+        h(SiteHeader),
+        main({ id: 'contenu' },
+          h(Hero), h(Stats), h(Services), h(Portfolio), h(Process), h(FinalCta), h(Contact)
+        ),
+        h(SiteFooter)
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+  })();
+  </script>
+</body>
+</html>
